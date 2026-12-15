@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ortam ayarları (örneği repoda, gerçeği değil)
+.env
+
+# SUMO ve deney çıktıları (her koşuda yeniden üretilir)
+outputs/
+*.out.xml
+tripinfo*.xml
+summary*.xml
+
+# Spark checkpoint'leri
+checkpoints/
+
+# IDE ve işletim sistemi
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

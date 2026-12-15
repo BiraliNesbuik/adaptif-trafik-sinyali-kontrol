@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ham OSM verisinden (osm_bbox.osm.xml.gz) SUMO ağını üretir.
+  Calistirma (repo kokunden):  netconvert -c sumo/network/netconvert.netccfg
+  osmWebWizard'in urettigi ayarlardan tek fark: tls.default-type = static
+  (sabit zamanli kontrol deneyin "sabit" tarafi olsun diye; actuated ışıklar kendi kendine uyarlanir).
+-->
+<netconvertConfiguration>
+    <input>
+        <type-files value="${SUMO_HOME}/data/typemap/osmNetconvert.typ.xml"/>
+        <osm-files value="osm_bbox.osm.xml.gz"/>
+    </input>
+    <output>
+        <output-file value="travis.net.xml.gz"/>
+        <output.street-names value="true"/>
+        <output.original-names value="true"/>
+    </output>
+    <processing>
+        <geometry.remove value="true"/>
+    </processing>
+    <tls_building>
+        <tls.discard-simple value="true"/>
+        <tls.join value="true"/>
+        <tls.guess-signals value="true"/>
+        <tls.default-type value="static"/>
+    </tls_building>
+    <ramp_guessing>
+        <ramps.guess value="true"/>
+    </ramp_guessing>
+    <edge_removal>
+        <keep-edges.by-vclass value="passenger"/>
+    </edge_removal>
+    <junctions>
+        <junctions.join value="true"/>
+    </junctions>
+</netconvertConfiguration>
