@@ -1,0 +1,13 @@
+<routes>
+
+    <vType id="car" vClass="passenger"/>
+
+    <route id="travis_main"
+           edges="101988268#0 101988268#2 1429239110#2 1429239110#7 1054989547#0 597602693#0"/>
+
+    <vehicle id="car_001"
+             type="car"
+             route="travis_main"
+             depart="0"/>
+
+</routes>
