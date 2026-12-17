@@ -1,66 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SURGE (ani talep artışı) senaryosunun EK akışı.
+  Bu dosya tek başına senaryo değildir: surge.sumocfg önce normal/normal.rou.xml'i, sonra bunu yükler.
+  Yani surge = normal trafik + 300-900. sn arasında Travis'e (güneyden kuzeye) ek araç.
+  Neden ayrı dosya: normal taban talep iki senaryoda da tek kaynaktan gelsin, biri değişince öbürü kaymasın.
+
+  300. sn: ağ dolmuş, normal trafik oturmuş olur (ısınma süresi).
+  900-1200. sn: talep normale döner; adaptif kontrolün eski plana geri dönüşü (hysteresis) de gözlenir.
+-->
 <routes>
-
-    <!-- Arac turleri -->
-    <vType id="car" vClass="passenger"/>
-
-    <!-- Ana yol rotasi -->
-    <route id="travis_main"
-           edges="101988268#0 101988268#2 1429239110#2 1429239110#7 1054989547#0 597602693#0"/>
-
-    <!-- Yan yol rotalari -->
-    <route id="mcgowen_route"
-           edges="105339580#0 105339580#3 105339580#6 105339580#9"/>
-
-    <route id="webster_route"
-           edges="559271742#0 559271742#4 559271742#8 597602694#0"/>
-
-    <route id="gray_route"
-           edges="15365215#0 15365215#3 1054989546#0"/>
-
-    <!-- Baslangicta normal ana yol trafigi -->
-<flow id="travis_normal_start"
-      type="car"
-      route="travis_main"
-      begin="0"
-      end="180"
-      period="6"/>
-
-<!-- Yan yollar -->
-<flow id="mcgowen_flow"
-      type="car"
-      route="mcgowen_route"
-      begin="0"
-      end="600"
-      period="12"/>
-
-<flow id="webster_flow"
-      type="car"
-      route="webster_route"
-      begin="0"
-      end="600"
-      period="12"/>
-
-<flow id="gray_flow"
-      type="car"
-      route="gray_route"
-      begin="0"
-      end="600"
-      period="12"/>
-
-<!-- Ani trafik artisi -->
-<flow id="travis_surge"
-      type="car"
-      route="travis_main"
-      begin="180"
-      end="420"
-      period="2"/>
-
-<!-- Trafik talebinin normale donmesi -->
-<flow id="travis_normal_end"
-      type="car"
-      route="travis_main"
-      begin="420"
-      end="600"
-      period="6"/>
-
+    <!-- type="car" normal.rou.xml'de tanımlı; o yüzden sumocfg'de normal.rou.xml önce yüklenmeli -->
+    <flow id="travis_surge" type="car" begin="300" end="900" period="exp(0.6667)" from="101988268#0" to="597602693#0" departLane="best" departSpeed="max"/> <!-- +2400/sa (Travis toplam ~3400/sa, 4 şerit) -->
 </routes>
