@@ -70,3 +70,23 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+
+  spark-processor:
+    image: apache/spark:3.5.7-java17-python3
+    env_file: .env
+    volumes:
+      - ./services/spark-processor:/app:ro
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --repositories
+      - https://repo.maven.apache.org/maven2
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7
+      - /app/main.py
