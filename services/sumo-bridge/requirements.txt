@@ -1,0 +1,9 @@
+# SUMO'nun kendisi (sumo programı) ve Python arayüzleri. Sürüm yereldeki SUMO ile aynı tutulur:
+# test_setprogram.py SUMO'nun davranışını kayıt altına alıyor, sürüm farkı davranışı değiştirebilir.
+eclipse-sumo==1.29.0
+traci==1.29.0
+sumolib==1.29.0
+# Kafka istemcisi (librdkafka tabanlı)
+confluent-kafka==2.16.2
+# testler konteyner içinde de koşabilsin
+pytest==9.0.2

@@ -8,11 +8,24 @@ eşik tabanlı adaptif sinyal kontrolü. Sonuçlar ClickHouse'ta saklanır, Graf
 - Yerel geliştirme için: SUMO 1.29+ (`SUMO_HOME` tanımlı, `SUMO_HOME/tools` PYTHONPATH'te), Python 3.10+, pytest
 
 ## Durum
-Tamamlanan: SUMO ağı ve 3 senaryo, sumo-bridge (ölçüm + kararları güvenli anda uygulama).
-Sırada: docker-compose + Kafka, Spark, karar servisi, ClickHouse/Grafana, deneyler.
-Tek komutla başlatma (`docker compose up --build`) docker-compose eklendiğinde çalışacak.
+Tamamlanan: SUMO ağı ve 3 senaryo, sumo-bridge (ölçüm + kararları güvenli anda uygulama), Kafka (docker-compose).
+Sırada: Spark, karar servisi, ClickHouse/Grafana, deneyler.
 
-## Şu an çalışan adımlar (yerel)
+## Docker ile çalıştırma
+Repo kökünden (PowerShell):
+
+    copy .env.example .env
+    docker compose up --build
+
+Şu an Kafka ayağa kalkar, topic'ler oluşturulur, sumo-bridge `.env`'deki senaryoyu koşturup
+ölçümleri `traffic.raw`'a yazar. Bridge testleri (Kafka entegrasyonu dahil) konteynerde:
+
+    docker compose run --rm sumo-bridge python -m pytest -q
+
+Not (Git Bash kullanıyorsan): `-e SUMO_CONFIG=/sumo/...` gibi yolları Git Bash Windows yoluna çevirir.
+Komuttan önce `MSYS_NO_PATHCONV=1` yaz ya da PowerShell kullan.
+
+## Yerel çalıştırma (Docker'sız)
 Testler:
 
     python -m pytest tests -q                                  # senaryo ve ışık programı regresyonları

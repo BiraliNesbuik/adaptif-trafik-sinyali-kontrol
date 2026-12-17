@@ -1,0 +1,72 @@
+# Adaptif trafik sinyal kontrol sistemi: tüm servisler.
+# Kullanım (repo kökünden):
+#   cp .env.example .env          (Windows: copy .env.example .env)
+#   docker compose up --build
+#
+# Şu an: Kafka + topic kurulumu + sumo-bridge. Spark, karar servisi, ClickHouse, Grafana sonraki parçalarda.
+
+name: adaptif-trafik
+
+services:
+  # --- Kafka: tek düğüm, KRaft modu (ZooKeeper yok; Kafka kendi meta verisini kendisi yönetir) ---
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # İki dinleyici: konteynerler kafka:9092'den, bilgisayarındaki programlar localhost:9094'ten bağlanır.
+      # Kafka istemciye "beni şu adreste bul" der (advertised); tek adres olsaydı ya konteynerden ya
+      # bilgisayardan bağlanılamazdı.
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:9094,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      # Tek düğüm: iç topic'ler için çoğaltma 1 olmak zorunda
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Topic'ler yazım hatasıyla kendiliğinden oluşmasın; hepsi kafka-init'te açıkça oluşturulur (ister 4)
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports:
+      - "9094:9094"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  # --- Topic'leri .env'deki adlarla oluşturur ve çıkar ---
+  kafka-init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    env_file: .env
+    entrypoint: ["/bin/sh", "-c"]
+    # 3 partition: anahtar = ışık id'si, her ışığın kayıtları kendi partition'ında sıralı akar
+    command:
+      - |
+        for t in $$TOPIC_RAW $$TOPIC_METRICS $$TOPIC_CONTROL $$TOPIC_APPLIED; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic "$$t" --partitions 3 --replication-factor 1 || exit 1
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+    restart: "no"
+
+  # --- SUMO + TraCI köprüsü ---
+  sumo-bridge:
+    build: ./services/sumo-bridge
+    env_file: .env
+    environment:
+      BRIDGE_OUTPUT: kafka
+      # entegrasyon testi için (docker compose run --rm sumo-bridge python -m pytest -q)
+      KAFKA_TEST_BOOTSTRAP: kafka:9092
+    volumes:
+      - ./sumo:/sumo:ro
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
