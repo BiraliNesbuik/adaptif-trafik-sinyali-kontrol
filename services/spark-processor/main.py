@@ -1,6 +1,7 @@
 import os
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import from_json, col
+from pyspark.sql import functions as F
 
 spark = SparkSession.builder \
     .appName("TrafficProcessor") \
@@ -43,24 +44,82 @@ trafik = mesajlar.select(
     from_json(col("mesaj"), schema).alias("veri")
 ).select("veri.*")
 
-# Deneme icin arac bulunan seritleri goster
-deneme = trafik.filter(col("arac") > 0).select(
-    "sim_t",
-    "tls",
-    "kol",
-    "serit",
-    "arac",
-    "duran",
-    "doluluk",
-    "hiz",
-    "bekleme"
+# Pencere ayarlarini ortam degiskenlerinden al
+pencere = int(os.environ["WINDOW_SECONDS"])
+kayma = int(os.environ["SLIDE_SECONDS"])
+
+# Kucuk veri seti icin islem bolumu sayisini azalt
+spark.conf.set("spark.sql.shuffle.partitions", "4")
+
+# Simulasyon zamanini Spark zaman formatina donustur
+trafik = trafik.filter(F.col("tip") == "serit").withColumn(
+    "zaman",
+    F.timestamp_seconds(F.col("sim_t") - 1)
 )
 
-# Sonuclari terminale yazdir
-sorgu = deneme.writeStream \
+# Verileri zaman penceresi, kavsak ve yol koluna gore grupla
+metrikler = trafik.groupBy(
+    F.window("zaman", f"{pencere} seconds", f"{kayma} seconds"),
+    "run_id",
+    "senaryo",
+    "seed",
+    "mod",
+    "tls",
+    "kol"
+).agg(
+    F.avg("doluluk").alias("ort_doluluk"),
+    F.sum("duran").alias("duran_toplam"),
+    F.sum("arac").alias("arac_toplam"),
+    F.sum(F.col("hiz") * F.col("arac")).alias("hiz_toplam"),
+    F.sum("bekleme").alias("bekleme_toplam"),
+    F.count("*").alias("olcum_sayisi"),
+    F.collect_set("serit").alias("seritler"),
+    F.min("sim_t").alias("ilk_saniye"),
+    F.max("sim_t").alias("son_saniye")
+)
+
+# Pencere baslangic ve bitis zamanlari
+metrikler = metrikler.withColumn(
+    "baslangic", F.col("window.start").cast("long")
+).withColumn(
+    "bitis", F.col("window.end").cast("long")
+)
+
+# Sadece tamamlanmis pencereleri kullan
+metrikler = metrikler.filter(
+    (F.col("baslangic") >= 0) &
+    (F.col("ilk_saniye") == F.col("baslangic") + 1) &
+    (F.col("son_saniye") == F.col("bitis")) &
+    (F.col("olcum_sayisi") == F.size("seritler") * pencere)
+)
+
+# Nihai ortalama degerleri hesapla
+sonuclar = metrikler.select(
+    "run_id",
+    "tls",
+    "kol",
+    "baslangic",
+    "bitis",
+    F.round("ort_doluluk", 4).alias("ort_doluluk"),
+    F.round(F.col("duran_toplam") / pencere, 2).alias("ort_kuyruk"),
+    F.round(
+        F.when(F.col("arac_toplam") > 0,
+               F.col("hiz_toplam") / F.col("arac_toplam")),
+        2
+    ).alias("ort_hiz"),
+    F.round(
+        F.when(F.col("arac_toplam") > 0,
+               F.col("bekleme_toplam") / F.col("arac_toplam")),
+        2
+    ).alias("ort_bekleme")
+)
+
+# Analiz sonuclarini terminale yaz
+sorgu = sonuclar.writeStream \
     .format("console") \
+    .outputMode("complete") \
     .option("truncate", "false") \
-    .option("numRows", 10) \
+    .option("numRows", 30) \
     .trigger(availableNow=True) \
     .start()
 
