@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Travis Street koridorundaki 3 ışığın programları.
+  Her ışık için 3 program var; hepsinin döngüsü 90 sn (koordinasyon bozulmasın diye aynı tutuldu):
+    sabit       : sabit zamanlı deneyde kullanılan plan (trafik hacmine göre bölünmüş yeşil)
+    travis_yogun: Travis'te kuyruk büyüyünce karar servisinin geçtiği plan
+    yan_yogun   : yan sokakta kuyruk büyüyünce karar servisinin geçtiği plan
+  En son yüklenen program aktif olur; bu yüzden "sabit" en sonda tanımlı.
+  state dizisindeki her harf bir bağlantıyı (şerit → şerit) yönetir: G/g=yeşil, y=sarı, r=kırmızı.
+-->
+<additional>
+    <!-- ============ Travis x McGowen (152658372) ============
+         bağlantı 0-2 ve 9-12: McGowen Street, 3-8: Travis Street -->
+    <tlLogic id="152658372" type="static" programID="travis_yogun" offset="0">
+        <phase duration="17" state="GGgrrrrrrGGgg"/>  <!-- McGowen yeşil -->
+        <phase duration="4"  state="yyyrrrrrryyyy"/>
+        <phase duration="65" state="rrrGGGGGGrrrr"/>  <!-- Travis yeşil -->
+        <phase duration="4"  state="rrryyyyyyrrrr"/>
+    </tlLogic>
+    <tlLogic id="152658372" type="static" programID="yan_yogun" offset="0">
+        <phase duration="42" state="GGgrrrrrrGGgg"/>
+        <phase duration="4"  state="yyyrrrrrryyyy"/>
+        <phase duration="40" state="rrrGGGGGGrrrr"/>
+        <phase duration="4"  state="rrryyyyyyrrrr"/>
+    </tlLogic>
+    <tlLogic id="152658372" type="static" programID="sabit" offset="0">
+        <phase duration="27" state="GGgrrrrrrGGgg"/>
+        <phase duration="4"  state="yyyrrrrrryyyy"/>
+        <phase duration="55" state="rrrGGGGGGrrrr"/>
+        <phase duration="4"  state="rrryyyyyyrrrr"/>
+    </tlLogic>
+
+    <!-- ============ Travis x Webster (152700529) ============
+         bağlantı 0-4: Travis Street, 5-9: Webster Street -->
+    <tlLogic id="152700529" type="static" programID="travis_yogun" offset="0">
+        <phase duration="65" state="GGGGGrrrrr"/>    <!-- Travis yeşil -->
+        <phase duration="4"  state="yyyyyrrrrr"/>
+        <phase duration="17" state="rrrrrGGGGG"/>    <!-- Webster yeşil -->
+        <phase duration="4"  state="rrrrryyyyy"/>
+    </tlLogic>
+    <tlLogic id="152700529" type="static" programID="yan_yogun" offset="0">
+        <phase duration="40" state="GGGGGrrrrr"/>
+        <phase duration="4"  state="yyyyyrrrrr"/>
+        <phase duration="42" state="rrrrrGGGGG"/>
+        <phase duration="4"  state="rrrrryyyyy"/>
+    </tlLogic>
+    <tlLogic id="152700529" type="static" programID="sabit" offset="0">
+        <phase duration="55" state="GGGGGrrrrr"/>
+        <phase duration="4"  state="yyyyyrrrrr"/>
+        <phase duration="27" state="rrrrrGGGGG"/>
+        <phase duration="4"  state="rrrrryyyyy"/>
+    </tlLogic>
+
+    <!-- ============ Travis x Gray (152230533) ============
+         bağlantı 0-3: Gray Street, 4-8: Travis Street -->
+    <tlLogic id="152230533" type="static" programID="travis_yogun" offset="0">
+        <phase duration="17" state="GGGGrrrrr"/>     <!-- Gray yeşil -->
+        <phase duration="4"  state="yyyyrrrrr"/>
+        <phase duration="65" state="rrrrGGGGG"/>     <!-- Travis yeşil -->
+        <phase duration="4"  state="rrrryyyyy"/>
+    </tlLogic>
+    <tlLogic id="152230533" type="static" programID="yan_yogun" offset="0">
+        <phase duration="42" state="GGGGrrrrr"/>
+        <phase duration="4"  state="yyyyrrrrr"/>
+        <phase duration="40" state="rrrrGGGGG"/>
+        <phase duration="4"  state="rrrryyyyy"/>
+    </tlLogic>
+    <tlLogic id="152230533" type="static" programID="sabit" offset="0">
+        <phase duration="27" state="GGGGrrrrr"/>
+        <phase duration="4"  state="yyyyrrrrr"/>
+        <phase duration="55" state="rrrrGGGGG"/>
+        <phase duration="4"  state="rrrryyyyy"/>
+    </tlLogic>
+</additional>
