@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  YAN YOL YOĞUNLUĞU (yan yoldan yüksek katılım) senaryosunun EK akışları. Test ettiği plan: yan_yogun.
+  Tek başına senaryo değildir: yan_yogunluk.sumocfg önce normal/normal.rou.xml'i, sonra bunu yükler.
+  Yani yan_yogunluk = normal trafik + 300-900. sn arasında üç yan sokaktan ek araç.
+
+  Neden bu senaryo (şerit kapatma yerine): surge Travis'i yükler ve travis_yogun'u test eder.
+  yan_yogun planını tetikleyen bir senaryo olmasaydı plan tasarımımızın yarısı hiç denenmemiş olurdu.
+
+  Ölçüm (seed 1-3, kapalı döngü prototip): sabit planda bekleme ~43 sn, adaptif ~39 sn (~%10).
+  Kazanç surge'ten küçük, çünkü McGowen ve Webster araçları bizim kavşağa gelmeden önce
+  kontrol etmediğimiz başka ışıklardan (152658364, 152658368, 152881515, 152881518) geçiyor;
+  o ışıklar yan yol akışını bizim kavşağa varmadan önce kısıyor.
+-->
+<routes>
+    <!-- type="car" normal.rou.xml'de tanımlı; o yüzden sumocfg'de normal.rou.xml önce yüklenmeli -->
+    <flow id="mcgowen_yogun" type="car" begin="300" end="900" period="exp(0.2222)" from="105339580#0" to="105339580#9"  departLane="best" departSpeed="max"/> <!-- +800/sa -->
+    <flow id="webster_yogun" type="car" begin="300" end="900" period="exp(0.3333)" from="559271742#0" to="597602694#0"  departLane="best" departSpeed="max"/> <!-- +1200/sa -->
+    <flow id="gray_yogun"    type="car" begin="300" end="900" period="exp(0.2222)" from="15365215#3"  to="1054989546#0" departLane="best" departSpeed="max"/> <!-- +800/sa -->
+</routes>

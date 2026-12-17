@@ -1,0 +1,10 @@
+[project]
+name = "sumo-bridge"
+version = "0.1.0"
+description = "SUMO <-> Kafka köprüsü: TraCI ile şerit verisini okur, kararları SUMO'ya uygular"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+# testler "bridge" paketini kurulum gerektirmeden bulsun
+pythonpath = ["."]
+testpaths = ["tests"]
