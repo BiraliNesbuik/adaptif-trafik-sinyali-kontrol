@@ -10,11 +10,14 @@ Neden sokak adı kullanmıyoruz: "Travis Street" yazarsak kod sadece bu ağda ç
      BASE_PROGRAM'da bağlantı hangi fazda yeşilse (G/g), o bağlantının şeridi o faza aittir.
   3. Ana yol fazında yeşil olan şeritler "ana", diğerleri "yan".
 
-Sınır: iki yeşil fazlı (ana/yan) kavşaklar için tasarlandı. Bir şeridin bağlantıları farklı fazlarda
-yeşilse (ör. korumalı sola dönüş) çoğunluk kazanır; bizim ağda böyle şerit yok (testte doğrulanıyor).
+İki kola birden ait şerit (karışık): Başka ağlarda bir şeridin bağlantıları farklı fazlarda yeşil olabilir
+(ör. ortak düz + korumalı sola dönüş şeridi). O zaman:
+  - çoğunluk belliyse şerit çoğunluğun koluna yazılır,
+  - berabereyse HİÇBİR kola yazılmaz (yanlış kola yazıp o kolun kararını bozmaktansa ölçmemek daha iyi),
+  - her iki durumda da Kavsak.karisik'te listelenir ve bridge açılışta uyarır. Bizim ağda böyle şerit yok.
 """
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -22,6 +25,7 @@ class Kavsak:
     tls: str
     ana_faz: int
     seritler: dict  # şerit id → "ana" | "yan"
+    karisik: set = field(default_factory=set)  # iki kola birden bağlantısı olan şeritler
 
 
 def _program(conn, tls, program_id):
@@ -32,13 +36,23 @@ def _program(conn, tls, program_id):
     raise ValueError(f"{tls} ışığında {program_id!r} programı yok. Var olanlar: {var}")
 
 
+def _ayni_yapida_mi(tls, base, diger):
+    # Plan değişiminin güvenli olabilmesi için programlar aynı sayıda fazdan oluşmalı
+    if len(base.phases) != len(diger.phases):
+        raise ValueError(
+            f"{tls}: {diger.programID!r} {len(diger.phases)} fazlı, {base.programID!r} {len(base.phases)} fazlı. "
+            "Programlar aynı faz yapısında olmalı."
+        )
+
+
 def ana_fazi_bul(tls, base, main):
+    _ayni_yapida_mi(tls, base, main)
     uzayan = [
         i
         for i, (b, m) in enumerate(zip(base.phases, main.phases))
         if m.duration > b.duration and any(c in "Gg" for c in b.state)
     ]
-    if len(base.phases) != len(main.phases) or len(uzayan) != 1:
+    if len(uzayan) != 1:
         raise ValueError(
             f"{tls}: ana yol fazı bulunamadı. {main.programID!r} programı {base.programID!r} ile aynı faz "
             f"yapısında olmalı ve tam bir yeşil fazı uzatmalı (uzayan fazlar: {uzayan})"
@@ -46,11 +60,14 @@ def ana_fazi_bul(tls, base, main):
     return uzayan[0]
 
 
-def kollari_cikar(conn, tls_ids, base_program, main_program):
+def kollari_cikar(conn, tls_ids, base_program, main_program, side_program=None):
     sonuc = {}
     for tls in tls_ids:
         base = _program(conn, tls, base_program)
         main = _program(conn, tls, main_program)
+        if side_program is not None:
+            # yan plan şimdi kullanılmasa da açılışta doğrulanır: yazım hatası koşunun ortasında patlamasın
+            _ayni_yapida_mi(tls, base, _program(conn, tls, side_program))
         ana = ana_fazi_bul(tls, base, main)
 
         # her şerit için: bağlantıları ana fazda kaç kez, diğer yeşil fazlarda kaç kez yeşil?
@@ -61,6 +78,14 @@ def kollari_cikar(conn, tls_ids, base_program, main_program):
                 c = sayim.setdefault(gelen_serit, Counter())
                 for f in yesil_fazlar:
                     c["ana" if f == ana else "yan"] += 1
-        seritler = {s: ("ana" if c["ana"] >= c["yan"] else "yan") for s, c in sayim.items() if c}
-        sonuc[tls] = Kavsak(tls=tls, ana_faz=ana, seritler=seritler)
+
+        seritler, karisik = {}, set()
+        for s, c in sayim.items():
+            if not c:
+                continue  # hiçbir fazda yeşil yanmayan şerit (ör. hep kırmızı) ölçülmez
+            if c["ana"] and c["yan"]:
+                karisik.add(s)
+            if c["ana"] != c["yan"]:
+                seritler[s] = "ana" if c["ana"] > c["yan"] else "yan"
+        sonuc[tls] = Kavsak(tls=tls, ana_faz=ana, seritler=seritler, karisik=karisik)
     return sonuc

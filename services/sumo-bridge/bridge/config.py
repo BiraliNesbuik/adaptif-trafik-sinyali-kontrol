@@ -19,12 +19,16 @@ def _zorunlu(env, ad):
     return deger
 
 
-def _sayi(env, ad, varsayilan, tip):
+def _sayi(env, ad, varsayilan, tip, negatif_olamaz=False):
     ham = env.get(ad, "").strip() or str(varsayilan)
     try:
-        return tip(ham)
+        deger = tip(ham)
     except ValueError:
         raise ValueError(f"{ad} sayı olmalı, gelen değer: {ham!r}") from None
+    if negatif_olamaz and deger < 0:
+        # Örn. SIM_SPEED=-1 sessizce "sınırsız hız" gibi davranırdı; yazım hatası açılışta yakalansın
+        raise ValueError(f"{ad} negatif olamaz, gelen değer: {ham!r}")
+    return deger
 
 
 @dataclass(frozen=True)
@@ -33,6 +37,8 @@ class Config:
     tls_ids: list  # SIRA ÖNEMLİ: ana akış yönü, koridor kuralı bu sırayı kullanır
     seed: int = 42
     sim_speed: float = 1.0  # 0 = bekleme yok (testler ve hızlı deneme)
+    # Yeni araç gelişi bittikten (sumocfg <end>) sonra yoldaki araçların bitirmesi için en fazla kaç sim sn
+    drain_limit: float = 1800.0
     base_program: str = "sabit"
     main_program: str = "travis_yogun"
     side_program: str = "yan_yogun"
@@ -59,7 +65,8 @@ class Config:
             sumo_config=_zorunlu(env, "SUMO_CONFIG"),
             tls_ids=tls,
             seed=_sayi(env, "SEED", 42, int),
-            sim_speed=_sayi(env, "SIM_SPEED", 1.0, float),
+            sim_speed=_sayi(env, "SIM_SPEED", 1.0, float, negatif_olamaz=True),
+            drain_limit=_sayi(env, "DRAIN_LIMIT_SECONDS", 1800.0, float, negatif_olamaz=True),
             base_program=env.get("BASE_PROGRAM", "").strip() or "sabit",
             main_program=env.get("MAIN_PROGRAM", "").strip() or "travis_yogun",
             side_program=env.get("SIDE_PROGRAM", "").strip() or "yan_yogun",

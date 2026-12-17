@@ -41,6 +41,17 @@ def test_gecersiz_mod_reddedilir():
         Config.from_env({**TAM, "CONTROL_MODE": "otomatik"})
 
 
+def test_negatif_sim_speed_reddedilir():
+    # -1 yazım hatası sessizce "sınırsız hız" olmamalı; o zaman kararlar trafiğin gerisinde kalır
+    with pytest.raises(ValueError, match="SIM_SPEED"):
+        Config.from_env({**TAM, "SIM_SPEED": "-1"})
+
+
+def test_negatif_bosalma_limiti_reddedilir():
+    with pytest.raises(ValueError, match="DRAIN_LIMIT_SECONDS"):
+        Config.from_env({**TAM, "DRAIN_LIMIT_SECONDS": "-5"})
+
+
 def test_varsayilanlar():
     asgari = {"SUMO_CONFIG": "x/normal.sumocfg", "TLS_IDS": "1,2"}
     c = Config.from_env(asgari)
@@ -48,3 +59,4 @@ def test_varsayilanlar():
     assert c.base_program == "sabit"
     assert c.control_mode == "adaptive"
     assert c.sumo_binary == "sumo"
+    assert c.drain_limit == 1800.0

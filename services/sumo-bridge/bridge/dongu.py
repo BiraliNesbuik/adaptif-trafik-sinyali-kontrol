@@ -4,11 +4,20 @@ Ana döngü: SUMO'yu başlatır, her sim saniyesinde ölçer ve yayıncıya veri
   her adım:  simulationStep() → olc() → yayinci.gonder() → (SIM_SPEED'e göre) bekle
   3. parçada buraya: kontrol kanalını dinle → güvenli anda setProgram
 
+Ne zaman durur:
+  sumocfg'deki <end> (bizde 1200) yeni araç GELİŞİNİN bittiği andır; o anda yolda hâlâ araç vardır.
+  Orada kesersek en çok gecikenler hiç bitiremez ve sonuçlardan düşer. Tıkalı olan sabit plan olduğu için
+  bu, karşılaştırmayı sabit plan lehine çarpıtır (surge, seed 1: 1200'de kesince ort. bekleme 27.5 sn,
+  ağ boşalana kadar koşunca 41.6 sn). Bu yüzden <end>'den sonra ağ boşalana kadar devam ederiz.
+  Sonsuza kadar sürmesin diye üst sınır: DRAIN_LIMIT_SECONDS. Aşılırsa özette kaç aracın bitiremediği yazar.
+  <end> hiç yazılmamışsa (SUMO -1 döndürür) doğrudan ağ boşalana kadar koşarız.
+
 Hız ayarı (SIM_SPEED): Spark mikro-batch'leri birkaç saniye sürer. Simülasyon sınırsız hızda koşarsa
 karar geldiğinde trafik çoktan değişmiş olur. Bu yüzden simülasyonu gerçek zamana (veya katına) bağlıyoruz.
 Bekleme, döngünün BAŞINA göre hesaplanır, her adıma ayrı ayrı değil. Böylece adımlardaki küçük gecikmeler
 birikip kaymaz (drift olmaz): 100. adım her zaman başlangıçtan 100/SIM_SPEED sn sonra biter.
 """
+import sys
 import time
 
 import traci
@@ -25,20 +34,37 @@ def sumo_baslat(cfg, etiket="bridge"):
     return traci.getConnection(etiket)
 
 
+def _son_zaman(conn, cfg, max_sure):
+    """Döngünün kesin olarak duracağı sim zamanı (None = sınır yok, sadece ağ boşalınca)."""
+    gelis_sonu = conn.simulation.getEndTime()  # <end> yoksa -1
+    son = gelis_sonu + cfg.drain_limit if gelis_sonu > 0 else None
+    if max_sure is not None:
+        son = max_sure if son is None else min(son, max_sure)
+    return gelis_sonu, son
+
+
 def calistir(cfg, yayinci, max_sure=None, saat=time):
     etiket = f"bridge-{cfg.run_id}"
     conn = sumo_baslat(cfg, etiket)
     adim = 0
     try:
-        kavsaklar = kollari_cikar(conn, cfg.tls_ids, cfg.base_program, cfg.main_program)
+        kavsaklar = kollari_cikar(
+            conn, cfg.tls_ids, cfg.base_program, cfg.main_program, side_program=cfg.side_program
+        )
+        for kav in kavsaklar.values():
+            if kav.karisik:
+                print(f"UYARI {kav.tls}: iki kola birden ait şeritler: {sorted(kav.karisik)}", file=sys.stderr)
         meta = {"run_id": cfg.run_id, "senaryo": cfg.senaryo, "seed": cfg.seed, "mod": cfg.control_mode}
-        # sumocfg'deki bitiş zamanı; bunu aşarsak SUMO bağlantıyı kendisi kapatır ve hata alırız
-        bitis = conn.simulation.getEndTime()
-        if max_sure is not None:
-            bitis = min(bitis, max_sure) if bitis > 0 else max_sure
+        gelis_sonu, son = _son_zaman(conn, cfg, max_sure)
         baslangic = saat.monotonic()
 
-        while conn.simulation.getTime() < bitis:
+        while True:
+            t = conn.simulation.getTime()
+            if son is not None and t >= son:
+                break
+            # geliş süresi bittiyse (ya da hiç tanımlı değilse) yolda/bekleyen araç kalmayınca dur
+            if (gelis_sonu <= 0 or t >= gelis_sonu) and conn.simulation.getMinExpectedNumber() == 0:
+                break
             conn.simulationStep()
             adim += 1
             sim_t = conn.simulation.getTime()
@@ -50,7 +76,11 @@ def calistir(cfg, yayinci, max_sure=None, saat=time):
                 kalan = hedef - saat.monotonic()
                 if kalan > 0:
                     saat.sleep(kalan)
+
+        kalan_arac = conn.simulation.getMinExpectedNumber()
+        if kalan_arac and max_sure is None:
+            print(f"UYARI: boşalma sınırına ({cfg.drain_limit} sn) ulaşıldı, {kalan_arac} araç bitiremedi", file=sys.stderr)
     finally:
         conn.close()
         yayinci.kapat()
-    return {"adim": adim, "run_id": cfg.run_id}
+    return {"adim": adim, "run_id": cfg.run_id, "kalan_arac": kalan_arac}

@@ -7,7 +7,7 @@ Bu, bizim kodumuzu değil SUMO'yu test eder; o yüzden bridge paketini import et
   "döngünün c. saniyesinde yeni programda hangi faz varsa" oraya.
   - Eski ve yeni program c anında AYNI fazdaysa: faz korunur, sadece bitişi yeni takvime göre değişir. Güvenli.
   - FARKLI fazdaysa: SUMO doğrudan o faza atlar, SARI YANMADAN. Örn. McGowen'da yan yol yeşilken
-    (c=25) travis_yogun'a geçilirse yan yol bir anda kırmızı olur. Güvensiz.
+    (c=62) travis_yogun'a geçilirse yan yol bir anda kırmızı olur. Güvensiz.
 Sonuç: kontrol tarafı kararı ancak "güvenli anda" (iki program aynı fazdayken) uygulamalı (3. parça).
 SUMO sürümü değişip bu davranış değişirse bu testler kırılır ve tasarımı gözden geçirmemiz gerekir.
 """
@@ -34,13 +34,14 @@ def _dongu_basi(conn, tls, program):
 
 
 def test_ayni_fazdayken_faz_korunur_bitis_yeni_takvime_gore(conn):
-    # McGowen, t=50: döngünün 50. sn'si. sabit'te faz 2 (31-86), travis_yogun'da da faz 2 (21-86).
+    # McGowen (offset 31), t=50: döngünün 19. sn'si. sabit'te faz 0 (Travis, 0-55), travis_yogun'da da faz 0 (0-65).
     _ilerle(conn, 50)
     bas = _dongu_basi(conn, MCGOWEN, "sabit")
+    assert bas == 31
     conn.trafficlight.setProgram(MCGOWEN, "travis_yogun")
-    assert conn.trafficlight.getPhase(MCGOWEN) == 2
+    assert conn.trafficlight.getPhase(MCGOWEN) == 0
     yeni = _sureler(conn, MCGOWEN, "travis_yogun")
-    assert conn.trafficlight.getNextSwitch(MCGOWEN) == bas + sum(yeni[:3])  # 0 + 17+4+65 = 86
+    assert conn.trafficlight.getNextSwitch(MCGOWEN) == bas + sum(yeni[:1])  # 31 + 65 = 96 (sabit'te 86 olacaktı)
 
 
 def test_ayni_fazdayken_faz_uzayabilir(conn):
@@ -53,13 +54,14 @@ def test_ayni_fazdayken_faz_uzayabilir(conn):
 
 
 def test_farkli_fazdayken_sari_atlanir(conn):
-    """TEHLİKELİ DAVRANIŞ: McGowen t=25, sabit'te yan yol yeşili (faz 0, 0-27),
-    travis_yogun takviminde c=25 → faz 2 (Travis yeşili). SUMO sarı göstermeden atlar."""
-    _ilerle(conn, 25)
+    """TEHLİKELİ DAVRANIŞ: McGowen t=93 → döngünün 62. sn'si. sabit'te yan yol yeşili (faz 2, 59-86),
+    travis_yogun takviminde c=62 → faz 0 (Travis yeşili, 0-65). SUMO sarı göstermeden atlar."""
+    _ilerle(conn, 93)
+    assert conn.trafficlight.getPhase(MCGOWEN) == 2
     once = conn.trafficlight.getRedYellowGreenState(MCGOWEN)
     conn.trafficlight.setProgram(MCGOWEN, "travis_yogun")
     sonra = conn.trafficlight.getRedYellowGreenState(MCGOWEN)
-    assert conn.trafficlight.getPhase(MCGOWEN) == 2
+    assert conn.trafficlight.getPhase(MCGOWEN) == 0
     # yeşil yanan bağlantılardan en az biri sarıya uğramadan kırmızı oldu
     assert any(a in "Gg" and b == "r" for a, b in zip(once, sonra)), (once, sonra)
 
