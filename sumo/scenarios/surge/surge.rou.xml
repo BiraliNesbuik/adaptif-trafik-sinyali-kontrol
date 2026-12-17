@@ -1,0 +1,66 @@
+<routes>
+
+    <!-- Arac turleri -->
+    <vType id="car" vClass="passenger"/>
+
+    <!-- Ana yol rotasi -->
+    <route id="travis_main"
+           edges="101988268#0 101988268#2 1429239110#2 1429239110#7 1054989547#0 597602693#0"/>
+
+    <!-- Yan yol rotalari -->
+    <route id="mcgowen_route"
+           edges="105339580#0 105339580#3 105339580#6 105339580#9"/>
+
+    <route id="webster_route"
+           edges="559271742#0 559271742#4 559271742#8 597602694#0"/>
+
+    <route id="gray_route"
+           edges="15365215#0 15365215#3 1054989546#0"/>
+
+    <!-- Baslangicta normal ana yol trafigi -->
+<flow id="travis_normal_start"
+      type="car"
+      route="travis_main"
+      begin="0"
+      end="180"
+      period="6"/>
+
+<!-- Yan yollar -->
+<flow id="mcgowen_flow"
+      type="car"
+      route="mcgowen_route"
+      begin="0"
+      end="600"
+      period="12"/>
+
+<flow id="webster_flow"
+      type="car"
+      route="webster_route"
+      begin="0"
+      end="600"
+      period="12"/>
+
+<flow id="gray_flow"
+      type="car"
+      route="gray_route"
+      begin="0"
+      end="600"
+      period="12"/>
+
+<!-- Ani trafik artisi -->
+<flow id="travis_surge"
+      type="car"
+      route="travis_main"
+      begin="180"
+      end="420"
+      period="2"/>
+
+<!-- Trafik talebinin normale donmesi -->
+<flow id="travis_normal_end"
+      type="car"
+      route="travis_main"
+      begin="420"
+      end="600"
+      period="6"/>
+
+</routes>
