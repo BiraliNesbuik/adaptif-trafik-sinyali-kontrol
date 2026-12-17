@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 MODLAR = ("adaptive", "fixed")
+CIKTILAR = ("stdout", "kafka")
 
 
 def _zorunlu(env, ad):
@@ -45,6 +46,12 @@ class Config:
     control_mode: str = "adaptive"
     sumo_binary: str = "sumo"
     run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    # Kayıtlar nereye: "stdout" (Kafka'sız deneme, varsayılan) | "kafka"
+    cikti: str = "stdout"
+    kafka_bootstrap: str = ""
+    topic_raw: str = "traffic.raw"
+    topic_control: str = "traffic.control"
+    topic_applied: str = "traffic.applied"
 
     @property
     def senaryo(self):
@@ -58,6 +65,12 @@ class Config:
         mod = env.get("CONTROL_MODE", "adaptive").strip() or "adaptive"
         if mod not in MODLAR:
             raise ValueError(f"CONTROL_MODE {MODLAR} değerlerinden biri olmalı, gelen: {mod!r}")
+        cikti = env.get("BRIDGE_OUTPUT", "").strip() or "stdout"
+        if cikti not in CIKTILAR:
+            raise ValueError(f"BRIDGE_OUTPUT {CIKTILAR} değerlerinden biri olmalı, gelen: {cikti!r}")
+        bootstrap = env.get("KAFKA_BOOTSTRAP", "").strip()
+        if cikti == "kafka" and not bootstrap:
+            raise ValueError("BRIDGE_OUTPUT=kafka için KAFKA_BOOTSTRAP ayarı gerekli (ör. kafka:9092)")
         ek = {}
         if env.get("RUN_ID", "").strip():
             ek["run_id"] = env["RUN_ID"].strip()
@@ -72,5 +85,10 @@ class Config:
             side_program=env.get("SIDE_PROGRAM", "").strip() or "yan_yogun",
             control_mode=mod,
             sumo_binary=env.get("SUMO_BINARY", "").strip() or "sumo",
+            cikti=cikti,
+            kafka_bootstrap=bootstrap,
+            topic_raw=env.get("TOPIC_RAW", "").strip() or "traffic.raw",
+            topic_control=env.get("TOPIC_CONTROL", "").strip() or "traffic.control",
+            topic_applied=env.get("TOPIC_APPLIED", "").strip() or "traffic.applied",
             **ek,
         )

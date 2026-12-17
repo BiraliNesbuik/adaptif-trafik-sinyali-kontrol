@@ -6,16 +6,18 @@ Neden sahte (mock) TraCI değil: bridge'in asıl riski SUMO'nun nasıl davrandı
 SUMO kurulu değilse testler açık bir mesajla atlanır.
 """
 import itertools
+import os
 import shutil
 from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[3]
-SENARYO = REPO / "sumo" / "scenarios"
+# Repo içinden çalışırken sumo/ klasörü üç üst dizinde; Docker konteynerinde /sumo'ya bağlanır (SUMO_DIR=/sumo)
+SUMO_DIR = Path(os.environ.get("SUMO_DIR") or Path(__file__).resolve().parents[3] / "sumo")
+SENARYO = SUMO_DIR / "scenarios"
 NORMAL = SENARYO / "normal" / "normal.sumocfg"
 SURGE = SENARYO / "surge" / "surge.sumocfg"
-AG = REPO / "sumo" / "network" / "travis.net.xml.gz"
+AG = SUMO_DIR / "network" / "travis.net.xml.gz"
 
 TLS_IDS = ["152658372", "152700529", "152230533"]  # McGowen, Webster, Gray
 
