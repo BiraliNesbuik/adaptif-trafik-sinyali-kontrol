@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SURGE (ani talep artışı) senaryosunun EK akışı.
+  Bu dosya tek başına senaryo değildir: surge.sumocfg önce normal/normal.rou.xml'i, sonra bunu yükler.
+  Yani surge = normal trafik + 300-900. sn arasında Travis'e (güneyden kuzeye) ek araç.
+  Neden ayrı dosya: normal taban talep iki senaryoda da tek kaynaktan gelsin, biri değişince öbürü kaymasın.
+
+  300. sn: ağ dolmuş, normal trafik oturmuş olur (ısınma süresi).
+  900-1200. sn: talep normale döner; adaptif kontrolün eski plana geri dönüşü (hysteresis) de gözlenir.
+-->
+<routes>
+    <!-- type="car" normal.rou.xml'de tanımlı; o yüzden sumocfg'de normal.rou.xml önce yüklenmeli -->
+    <flow id="travis_surge" type="car" begin="300" end="900" period="exp(0.6667)" from="101988268#0" to="597602693#0" departLane="best" departSpeed="max"/> <!-- +2400/sa (Travis toplam ~3400/sa, 4 şerit) -->
+</routes>

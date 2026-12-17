@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Seed burada varsayılan (42). Deneylerde komut satırındaki seed seçeneğiyle ezilir (ör. seed 1, 2, 3).
+  Not: XML yorumunda iki tire yan yana yazılamaz, komut örneği o yüzden yok.
+  Işık programları (tls_programs.add.xml) yüklenmezse SUMO, netconvert'in ürettiği "0" programını kullanır;
+  o zaman sabit zamanlı deney bizim "sabit" planımızla yapılmamış olur. O yüzden additional-files şart.
+-->
+<configuration>
+    <input>
+        <net-file value="../../network/travis.net.xml.gz"/>
+        <route-files value="normal.rou.xml"/>
+        <additional-files value="../../network/tls_programs.add.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="1200"/>
+    </time>
+    <random_number>
+        <seed value="42"/>
+    </random_number>
+    <processing>
+        <time-to-teleport value="300"/>
+    </processing>
+</configuration>

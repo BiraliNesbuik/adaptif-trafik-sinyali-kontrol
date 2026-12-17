@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NORMAL senaryo: 20 dakikalık (1200 sn), orta yoğunlukta trafik.
+  Diğer senaryolar bu dosyayı aynen yükleyip üstüne ek akış koyar (bkz. surge/surge.sumocfg),
+  böylece "normal" taban talep bütün senaryolarda birebir aynı kalır.
+
+  flow: begin-end arasında, from edge'inden to edge'ine araç üretir; aradaki yolu SUMO en kısa yol olarak bulur.
+  period="exp(r)": gelişler rastgele (Poisson), saniyede ortalama r araç → saatlik hacim = r * 3600.
+    Sabit aralık (period="6") yerine bu seçildi: farklı seed'lerle koşunca trafik gerçekten değişsin,
+    3 koşunun ortalaması anlamlı olsun.
+-->
+<routes>
+    <!-- maxSpeed=15 m/s (54 km/h): OSM'den gelen ağda Travis'in hız sınırı 100 km/h görünüyor,
+         şehir içi için gerçekçi değil; araç tipinde sınırlıyoruz. -->
+    <vType id="car" vClass="passenger" accel="2.6" decel="4.5" sigma="0.5" length="5" minGap="2.5" maxSpeed="15"/>
+
+    <!-- Travis Street, güneyden kuzeye (ana akım; McGowen → Webster → Gray) -->
+    <flow id="travis_duz"         type="car" begin="0" end="1200" period="exp(0.2222)" from="101988268#0"  to="597602693#0"  departLane="best" departSpeed="max"/> <!-- 800/sa -->
+    <flow id="travis_sag_mcgowen" type="car" begin="0" end="1200" period="exp(0.0167)" from="101988268#0"  to="105339580#9"  departLane="best" departSpeed="max"/> <!-- 60/sa -->
+    <flow id="travis_sol_mcgowen" type="car" begin="0" end="1200" period="exp(0.0111)" from="101988268#0"  to="-105339580#8" departLane="best" departSpeed="max"/> <!-- 40/sa -->
+    <flow id="travis_sag_webster" type="car" begin="0" end="1200" period="exp(0.0139)" from="101988268#0"  to="597602694#0"  departLane="best" departSpeed="max"/> <!-- 50/sa -->
+    <flow id="travis_sol_gray"    type="car" begin="0" end="1200" period="exp(0.0139)" from="101988268#0"  to="1054989546#0" departLane="best" departSpeed="max"/> <!-- 50/sa -->
+
+    <!-- McGowen Street, batıdan doğuya -->
+    <flow id="mcgowen_dogu_duz"    type="car" begin="0" end="1200" period="exp(0.0556)" from="105339580#0"  to="105339580#9"  departLane="best" departSpeed="max"/> <!-- 200/sa -->
+    <flow id="mcgowen_dogu_travis" type="car" begin="0" end="1200" period="exp(0.0139)" from="105339580#0"  to="597602693#0"  departLane="best" departSpeed="max"/> <!-- 50/sa -->
+
+    <!-- McGowen Street, doğudan batıya -->
+    <flow id="mcgowen_bati_duz"    type="car" begin="0" end="1200" period="exp(0.0250)" from="-597863161#2" to="-105339580#8" departLane="best" departSpeed="max"/> <!-- 90/sa -->
+    <flow id="mcgowen_bati_travis" type="car" begin="0" end="1200" period="exp(0.0083)" from="-597863161#2" to="597602693#0"  departLane="best" departSpeed="max"/> <!-- 30/sa -->
+
+    <!-- Webster Street -->
+    <flow id="webster_duz"         type="car" begin="0" end="1200" period="exp(0.0667)" from="559271742#0"  to="597602694#0"  departLane="best" departSpeed="max"/> <!-- 240/sa -->
+    <flow id="webster_travis"      type="car" begin="0" end="1200" period="exp(0.0167)" from="559271742#0"  to="597602693#0"  departLane="best" departSpeed="max"/> <!-- 60/sa -->
+
+    <!-- Gray Street -->
+    <flow id="gray_duz"            type="car" begin="0" end="1200" period="exp(0.0556)" from="15365215#3"   to="1054989546#0" departLane="best" departSpeed="max"/> <!-- 200/sa -->
+    <flow id="gray_travis"         type="car" begin="0" end="1200" period="exp(0.0139)" from="15365215#3"   to="597602693#0"  departLane="best" departSpeed="max"/> <!-- 50/sa -->
+</routes>

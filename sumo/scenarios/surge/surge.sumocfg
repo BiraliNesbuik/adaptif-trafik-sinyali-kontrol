@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SURGE senaryosu = normal taban talep + surge.rou.xml'deki ek Travis akışı.
+  route-files sırası önemli: araç tipi "car" normal.rou.xml'de tanımlı.
+-->
+<configuration>
+    <input>
+        <net-file value="../../network/travis.net.xml.gz"/>
+        <route-files value="../normal/normal.rou.xml,surge.rou.xml"/>
+        <additional-files value="../../network/tls_programs.add.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="1200"/>
+    </time>
+    <random_number>
+        <seed value="42"/>
+    </random_number>
+    <processing>
+        <time-to-teleport value="300"/>
+    </processing>
+</configuration>
