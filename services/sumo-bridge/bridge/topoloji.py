@@ -28,7 +28,7 @@ class Kavsak:
     karisik: set = field(default_factory=set)  # iki kola birden bağlantısı olan şeritler
 
 
-def _program(conn, tls, program_id):
+def program_mantigi(conn, tls, program_id):
     for p in conn.trafficlight.getAllProgramLogics(tls):
         if p.programID == program_id:
             return p
@@ -36,12 +36,22 @@ def _program(conn, tls, program_id):
     raise ValueError(f"{tls} ışığında {program_id!r} programı yok. Var olanlar: {var}")
 
 
+_program = program_mantigi
+
+
 def _ayni_yapida_mi(tls, base, diger):
-    # Plan değişiminin güvenli olabilmesi için programlar aynı sayıda fazdan oluşmalı
+    """Planlar arası güvenli geçişin ön koşulu: aynı faz sayısı VE aynı ışık dizisi (sadece süreler farklı).
+    Kontrol tarafı 'iki program aynı faz numarasında = aynı ışıklar yanıyor' varsayımına dayanır."""
     if len(base.phases) != len(diger.phases):
         raise ValueError(
             f"{tls}: {diger.programID!r} {len(diger.phases)} fazlı, {base.programID!r} {len(base.phases)} fazlı. "
             "Programlar aynı faz yapısında olmalı."
+        )
+    farkli = [i for i, (b, d) in enumerate(zip(base.phases, diger.phases)) if b.state != d.state]
+    if farkli:
+        raise ValueError(
+            f"{tls}: {diger.programID!r} ile {base.programID!r} aynı ışık dizisinde değil (farklı fazlar: {farkli}). "
+            "Planlar sadece faz SÜRELERİNDE farklı olabilir; yoksa plan geçişinde sarı atlanabilir."
         )
 
 

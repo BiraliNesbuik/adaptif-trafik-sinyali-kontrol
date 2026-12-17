@@ -8,8 +8,8 @@ eşik tabanlı adaptif sinyal kontrolü. Sonuçlar ClickHouse'ta saklanır, Graf
 - Yerel geliştirme için: SUMO 1.29+ (`SUMO_HOME` tanımlı, `SUMO_HOME/tools` PYTHONPATH'te), Python 3.10+, pytest
 
 ## Durum
-Tamamlanan: SUMO ağı ve 3 senaryo, sumo-bridge'in okuma tarafı.
-Sırada: bridge kontrol tarafı, docker-compose + Kafka, Spark, karar servisi, ClickHouse/Grafana, deneyler.
+Tamamlanan: SUMO ağı ve 3 senaryo, sumo-bridge (ölçüm + kararları güvenli anda uygulama).
+Sırada: docker-compose + Kafka, Spark, karar servisi, ClickHouse/Grafana, deneyler.
 Tek komutla başlatma (`docker compose up --build`) docker-compose eklendiğinde çalışacak.
 
 ## Şu an çalışan adımlar (yerel)

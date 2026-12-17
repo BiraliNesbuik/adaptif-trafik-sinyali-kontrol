@@ -1,8 +1,10 @@
 """
 Ana döngü: SUMO'yu başlatır, her sim saniyesinde ölçer ve yayıncıya verir.
 
-  her adım:  simulationStep() → olc() → yayinci.gonder() → (SIM_SPEED'e göre) bekle
-  3. parçada buraya: kontrol kanalını dinle → güvenli anda setProgram
+  her adım:  simulationStep() → olc() → yayınla
+             → kaynak.al(): yeni kararlar → Kontrolcu: güvenli anda setProgram → kontrol kaydını yayınla
+             → (SIM_SPEED'e göre) bekle
+  Ölçüm ve kontrol kayıtları aynı yayıncıdan çıkar, "tip" alanıyla ayrılır ("serit" / "kontrol").
 
 Ne zaman durur:
   sumocfg'deki <end> (bizde 1200) yeni araç GELİŞİNİN bittiği andır; o anda yolda hâlâ araç vardır.
@@ -22,6 +24,8 @@ import time
 
 import traci
 
+from .kaynak import BosKaynak
+from .kontrol import Kontrolcu
 from .olcum import olc
 from .topoloji import kollari_cikar
 
@@ -43,7 +47,8 @@ def _son_zaman(conn, cfg, max_sure):
     return gelis_sonu, son
 
 
-def calistir(cfg, yayinci, max_sure=None, saat=time):
+def calistir(cfg, yayinci, kaynak=None, max_sure=None, saat=time):
+    kaynak = kaynak or BosKaynak()
     etiket = f"bridge-{cfg.run_id}"
     conn = sumo_baslat(cfg, etiket)
     adim = 0
@@ -55,6 +60,9 @@ def calistir(cfg, yayinci, max_sure=None, saat=time):
             if kav.karisik:
                 print(f"UYARI {kav.tls}: iki kola birden ait şeritler: {sorted(kav.karisik)}", file=sys.stderr)
         meta = {"run_id": cfg.run_id, "senaryo": cfg.senaryo, "seed": cfg.seed, "mod": cfg.control_mode}
+        kontrolcu = Kontrolcu(
+            conn, cfg.tls_ids, (cfg.base_program, cfg.main_program, cfg.side_program), cfg.control_mode, meta
+        )
         gelis_sonu, son = _son_zaman(conn, cfg, max_sure)
         baslangic = saat.monotonic()
 
@@ -68,7 +76,12 @@ def calistir(cfg, yayinci, max_sure=None, saat=time):
             conn.simulationStep()
             adim += 1
             sim_t = conn.simulation.getTime()
-            for kayit in olc(conn, kavsaklar, sim_t, saat.time(), meta):
+            wall_t = saat.time()
+            for kayit in olc(conn, kavsaklar, sim_t, wall_t, meta):
+                yayinci.gonder(kayit)
+            for karar in kaynak.al(sim_t):
+                kontrolcu.karar_al(karar)
+            for kayit in kontrolcu.adim(sim_t, wall_t):
                 yayinci.gonder(kayit)
 
             if cfg.sim_speed > 0:
