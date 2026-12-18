@@ -22,3 +22,6 @@ checkpoints/
 .vscode/
 .DS_Store
 Thumbs.db
+
+.spark-checkpoints/
+.spark-cache/

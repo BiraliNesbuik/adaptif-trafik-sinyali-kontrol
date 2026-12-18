@@ -2,6 +2,7 @@ import os
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import from_json, col
 from pyspark.sql import functions as F
+import time
 
 spark = SparkSession.builder \
     .appName("TrafficProcessor") \
@@ -14,7 +15,7 @@ veriler = spark.readStream \
     .format("kafka") \
     .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP"]) \
     .option("subscribe", os.environ["TOPIC_RAW"]) \
-    .option("startingOffsets", "earliest") \
+    .option("startingOffsets", "latest") \
     .load()
 
 # Kafka mesajlarini metne donustur
@@ -139,13 +140,18 @@ sorgu = kafka_mesajlari.writeStream \
     .format("kafka") \
     .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP"]) \
     .option("topic", os.environ["TOPIC_METRICS"]) \
-    .option("checkpointLocation", "/tmp/spark-metrics-test") \
+    .option("checkpointLocation", "/checkpoints/metrics-live-v1") \
     .outputMode("update") \
-    .trigger(availableNow=True) \
+    .trigger(processingTime="5 seconds") \
     .start()
 
 sorgu.awaitTermination()
 
-print("Spark analiz islemi tamamlandi.")
+while sorgu.isActive and sorgu.lastProgress is None:
+    time.sleep(1)
 
+if sorgu.isActive:
+    print("Spark canli veri okumaya hazir.", flush=True)
+
+sorgu.awaitTermination()
 spark.stop()
