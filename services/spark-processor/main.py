@@ -75,7 +75,8 @@ metrikler = trafik.groupBy(
     F.count("*").alias("olcum_sayisi"),
     F.collect_set("serit").alias("seritler"),
     F.min("sim_t").alias("ilk_saniye"),
-    F.max("sim_t").alias("son_saniye")
+    F.max("sim_t").alias("son_saniye"),
+    F.max("wall_t").alias("son_olcum_wall_t")
 )
 
 # Pencere baslangic ve bitis zamanlari
@@ -96,6 +97,10 @@ metrikler = metrikler.filter(
 # Nihai ortalama degerleri hesapla
 sonuclar = metrikler.select(
     "run_id",
+    "senaryo",
+    "seed",
+    "mod",
+    "son_olcum_wall_t",
     "tls",
     "kol",
     "baslangic",
@@ -114,14 +119,33 @@ sonuclar = metrikler.select(
     ).alias("ort_bekleme")
 )
 
-# Analiz sonuclarini terminale yaz
-sorgu = sonuclar.writeStream \
-    .format("console") \
-    .outputMode("complete") \
-    .option("truncate", "false") \
-    .option("numRows", 30) \
+# Her analiz kaydina benzersiz kimlik olustur
+sonuclar = sonuclar.withColumn(
+    "metrik_id",
+    F.concat_ws(":", "run_id", "tls", "kol", "bitis")
+)
+
+# Sonuclari JSON mesajlarina donustur
+kafka_mesajlari = sonuclar.select(
+    F.col("tls").alias("key"),
+    F.to_json(
+        F.struct(*sonuclar.columns),
+        {"ignoreNullFields": "false"}
+    ).alias("value")
+)
+
+# Analiz sonuclarini Kafka'ya gonder
+sorgu = kafka_mesajlari.writeStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP"]) \
+    .option("topic", os.environ["TOPIC_METRICS"]) \
+    .option("checkpointLocation", "/tmp/spark-metrics-test") \
+    .outputMode("update") \
     .trigger(availableNow=True) \
     .start()
 
 sorgu.awaitTermination()
+
+print("Spark analiz islemi tamamlandi.")
+
 spark.stop()
