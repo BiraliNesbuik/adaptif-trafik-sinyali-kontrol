@@ -92,3 +92,9 @@ services:
       - --packages
       - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7
       - /app/main.py
+  decision-service:
+    build: ./services/decision-service
+    env_file: .env
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
