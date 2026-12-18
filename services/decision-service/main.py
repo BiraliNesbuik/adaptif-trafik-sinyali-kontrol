@@ -3,10 +3,9 @@ import json
 import time
 import uuid
 
-from confluent_kafka import Consumer
+from confluent_kafka import Consumer, Producer, TopicPartition
 from karar import KararMekanizmasi
 
-# Karar mekanizmasini .env ayarlariyla olustur
 mekanizma = KararMekanizmasi(
     sabit_plan=os.environ["BASE_PROGRAM"],
     ana_plan=os.environ["MAIN_PROGRAM"],
@@ -18,27 +17,48 @@ mekanizma = KararMekanizmasi(
     kayma=int(os.environ["SLIDE_SECONDS"])
 )
 
+bootstrap = os.environ["KAFKA_BOOTSTRAP"]
+topic_metrics = os.environ["TOPIC_METRICS"]
+topic_control = os.environ["TOPIC_CONTROL"]
+
+pencere_suresi = int(os.environ["WINDOW_SECONDS"])
+kayma = int(os.environ["SLIDE_SECONDS"])
+tls_ids = set(os.environ["TLS_IDS"].split(","))
+
+# Kafka'dan veri okumak icin
 consumer = Consumer({
-    "bootstrap.servers": os.environ["KAFKA_BOOTSTRAP"],
-    "group.id": f"decision-test-{uuid.uuid4().hex}",
-    "auto.offset.reset": "earliest",
+    "bootstrap.servers": bootstrap,
+    "group.id": f"decision-live-{uuid.uuid4().hex}",
+    "auto.offset.reset": "latest",
     "enable.auto.commit": False
 })
 
-consumer.subscribe([os.environ["TOPIC_METRICS"]])
+# Kafka'ya karar gondermek icin
+producer = Producer({
+    "bootstrap.servers": bootstrap,
+    "enable.idempotence": True
+})
 
-test_run_id = os.environ["KARAR_TEST_RUN_ID"]
-pencere_suresi = int(os.environ["WINDOW_SECONDS"])
-kayma = int(os.environ["SLIDE_SECONDS"])
+# Yalnizca yeni mesajlari okumaya hazirlan
+metadata = consumer.list_topics(topic_metrics, timeout=30)
+partitionlar = []
+
+for p in metadata.topics[topic_metrics].partitions:
+    tp = TopicPartition(topic_metrics, p)
+    _, son_offset = consumer.get_watermark_offsets(tp, timeout=10)
+    partitionlar.append(
+        TopicPartition(topic_metrics, p, son_offset)
+    )
+
+consumer.assign(partitionlar)
 
 bekleyen = {}
 sonraki_pencereler = {}
 
-adet = 0
-son_zaman = time.monotonic() + 120
+print("Karar servisi canli veri okumaya hazir.", flush=True)
 
 try:
-    while adet < 12 and time.monotonic() < son_zaman:
+    while True:
 
         mesaj = consumer.poll(1.0)
 
@@ -47,63 +67,95 @@ try:
 
         veri = json.loads(mesaj.value())
 
-        # Sadece test ettigimiz simulasyonu kullan
-        if veri["run_id"] != test_run_id:
-            continue
-
+        run_id = veri["run_id"]
         tls = veri["tls"]
-        bitis = veri["bitis"]
+        bitis = int(veri["bitis"])
         kol = veri["kol"]
 
-        # Her kavsak icin siradaki pencereyi takip et
-        sonraki = sonraki_pencereler.setdefault(
-            tls, pencere_suresi
-        )
-
-        # Islenmis pencereleri tekrar kullanma
-        if bitis < sonraki:
+        if tls not in tls_ids or kol not in ("ana", "yan"):
             continue
 
-        anahtar = (tls, bitis)
+        grup_id = (run_id, tls)
 
-        bekleyen.setdefault(anahtar, {})[kol] = veri
+        sonraki_pencereler.setdefault(grup_id, pencere_suresi)
 
-        # Ana ve yan yol verileri gelince karar uret
-        while adet < 12:
-            sonraki = sonraki_pencereler[tls]
-            anahtar = (tls, sonraki)
+        if bitis < sonraki_pencereler[grup_id]:
+            continue
 
-            pencere = bekleyen.get(anahtar, {})
+        grup = bekleyen.setdefault(grup_id, {})
+        grup.setdefault(bitis, {})[kol] = veri
+
+        while True:
+
+            sonraki = sonraki_pencereler[grup_id]
+            pencere = grup.get(sonraki, {})
 
             if "ana" not in pencere or "yan" not in pencere:
+
+                # Eksik pencerenin tum akisi durdurmasini engelle
+                if grup and max(grup) >= sonraki + 6 * kayma:
+                    print(f"Eksik pencere atlandi: {tls}, {sonraki}")
+                    grup.pop(sonraki, None)
+                    sonraki_pencereler[grup_id] += kayma
+                    continue
+
                 break
 
             ana = pencere["ana"]["ort_doluluk"]
             yan = pencere["yan"]["ort_doluluk"]
 
-            karar = mekanizma.degerlendir(
-                test_run_id, tls, sonraki, ana, yan
+            hedef = mekanizma.degerlendir(
+                run_id, tls, sonraki, ana, yan
             )
 
             print(
                 f"Kavsak: {tls} | "
-                f"Bitis: {sonraki} | "
+                f"Zaman: {sonraki} | "
                 f"Ana: %{ana * 100:.2f} | "
                 f"Yan: %{yan * 100:.2f} | "
-                f"Karar: {karar or 'Degisiklik yok'}",
+                f"Karar: {hedef or 'Degisiklik yok'}",
                 flush=True
             )
 
-            del bekleyen[anahtar]
+            if hedef is not None:
 
-            sonraki_pencereler[tls] += kayma
+                karar = {
+                    "karar_id": f"{run_id}:{tls}:{sonraki}:{hedef}",
+                    "run_id": run_id,
+                    "tls": tls,
+                    "program": hedef,
+                    "pencere_bitis": sonraki,
+                    "kaynak_wall_t": max(
+                        pencere["ana"]["son_olcum_wall_t"],
+                        pencere["yan"]["son_olcum_wall_t"]
+                    ),
+                    "karar_wall_t": time.time()
+                }
 
-            adet += 1
+                hatalar = []
+
+                def teslim(hata, mesaj):
+                    if hata is not None:
+                        hatalar.append(str(hata))
+
+                producer.produce(
+                    topic_control,
+                    key=tls,
+                    value=json.dumps(karar),
+                    on_delivery=teslim
+                )
+
+                if producer.flush(10) or hatalar:
+                    raise RuntimeError(f"Karar gonderilemedi: {hatalar}")
+
+                print(f"KARAR GONDERILDI: {karar}", flush=True)
+
+            del grup[sonraki]
+            sonraki_pencereler[grup_id] += kayma
+
+except KeyboardInterrupt:
+    print("Karar servisi durduruldu.")
 
 finally:
     consumer.close()
-
-print(f"Toplam {adet} pencere degerlendirildi.")
-
-if adet != 12:
-    raise RuntimeError("Beklenen pencere sayisina ulasilamadi.")
+    producer.flush(10)
