@@ -3,7 +3,7 @@
 #   cp .env.example .env          (Windows: copy .env.example .env)
 #   docker compose up --build
 #
-# Şu an: Kafka + topic kurulumu + sumo-bridge. Spark, karar servisi, ClickHouse, Grafana sonraki parçalarda.
+# Servisler: Kafka, kafka-init, SUMO Bridge, Spark, karar servisi ve ClickHouse.
 
 name: adaptif-trafik
 
@@ -92,9 +92,32 @@ services:
       - --packages
       - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7
       - /app/main.py
+
   decision-service:
     build: ./services/decision-service
     env_file: .env
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.24.21
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - clickhouse-client --user "$$CLICKHOUSE_USER" --password "$$CLICKHOUSE_PASSWORD" --query 'SELECT 1'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  clickhouse_data:
