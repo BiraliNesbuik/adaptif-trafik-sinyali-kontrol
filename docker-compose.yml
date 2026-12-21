@@ -119,5 +119,31 @@ services:
       timeout: 5s
       retries: 10
 
+  # ClickHouse tablolarini otomatik olusturur
+  clickhouse-init:
+    image: clickhouse/clickhouse-server:25.8.24.21
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - ./clickhouse/schema.sql:/schema.sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        clickhouse-client \
+          --host clickhouse \
+          --user "$$CLICKHOUSE_USER" \
+          --password "$$CLICKHOUSE_PASSWORD" \
+          --database "$$CLICKHOUSE_DB" \
+          --multiquery < /schema.sql
+        echo "ClickHouse tablolari hazir."
+    restart: "no"
+
 volumes:
   clickhouse_data:
