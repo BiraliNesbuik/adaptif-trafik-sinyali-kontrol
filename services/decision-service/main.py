@@ -3,6 +3,7 @@ import json
 import time
 import uuid
 
+
 from confluent_kafka import Consumer, Producer, TopicPartition
 from karar import KararMekanizmasi
 

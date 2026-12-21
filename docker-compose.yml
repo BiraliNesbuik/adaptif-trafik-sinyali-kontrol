@@ -80,6 +80,7 @@ services:
       - ./services/spark-processor:/app:ro
       - ./.spark-checkpoints:/checkpoints
       - ./.spark-cache:/tmp/.ivy2
+      - ./experiments/results:/results
     depends_on:
       kafka-init:
         condition: service_completed_successfully

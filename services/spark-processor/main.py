@@ -1,8 +1,62 @@
+import csv
 import os
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import from_json, col
 from pyspark.sql import functions as F
 import time
+
+def performans_kaydet(ilerleme, gozlem):
+
+    dosya_yolu = "/results/spark_performans.csv"
+
+    dosya_var = (
+        os.path.exists(dosya_yolu)
+        and os.path.getsize(dosya_yolu) > 0
+    )
+
+    min_id = gozlem.get("min_run_id")
+    max_id = gozlem.get("max_run_id")
+
+    if not min_id or not max_id:
+        run_id = "bilinmiyor"
+    elif min_id == max_id:
+        run_id = min_id
+    else:
+        run_id = "karisik"
+
+    sonuc = {
+        "run_id": run_id,
+        "spark_query_id": ilerleme["id"],
+        "batch_id": ilerleme["batchId"],
+        "zaman": ilerleme["timestamp"],
+        "ilk_sim_t": gozlem.get("ilk_sim_t"),
+        "son_sim_t": gozlem.get("son_sim_t"),
+        "kayit_sayisi": ilerleme["numInputRows"],
+        "ham_kayit": gozlem.get("ham_kayit"),
+        "giris_hizi": round(ilerleme["inputRowsPerSecond"], 2),
+        "isleme_hizi": round(ilerleme["processedRowsPerSecond"], 2),
+        "islem_suresi_ms": ilerleme.get(
+            "durationMs", {}
+        ).get("triggerExecution")
+    }
+
+    with open(
+        dosya_yolu,
+        "a",
+        newline="",
+        encoding="utf-8-sig"
+    ) as dosya:
+
+        yazici = csv.DictWriter(
+            dosya,
+            fieldnames=sonuc.keys(),
+            delimiter=";"
+        )
+
+        if not dosya_var:
+            yazici.writeheader()
+
+        yazici.writerow(sonuc)
 
 spark = SparkSession.builder \
     .appName("TrafficProcessor") \
@@ -44,6 +98,16 @@ schema = """
 trafik = mesajlar.select(
     from_json(col("mesaj"), schema).alias("veri")
 ).select("veri.*")
+
+# Performans olcumu icin simulasyon bilgilerini gozlemle
+trafik = trafik.observe(
+    "simulasyon",
+    F.min("run_id").alias("min_run_id"),
+    F.max("run_id").alias("max_run_id"),
+    F.min("sim_t").alias("ilk_sim_t"),
+    F.max("sim_t").alias("son_sim_t"),
+    F.count("*").alias("ham_kayit")
+)
 
 # Pencere ayarlarini ortam degiskenlerinden al
 pencere = int(os.environ["WINDOW_SECONDS"])
@@ -145,13 +209,59 @@ sorgu = kafka_mesajlari.writeStream \
     .trigger(processingTime="5 seconds") \
     .start()
 
-sorgu.awaitTermination()
+# Spark performans takibi
+son_batch = -1
+toplam_kayit = 0
+hazir = False
 
-while sorgu.isActive and sorgu.lastProgress is None:
-    time.sleep(1)
+try:
+    while sorgu.isActive:
 
-if sorgu.isActive:
-    print("Spark canli veri okumaya hazir.", flush=True)
+        ilerlemeler = sorgu.recentProgress
 
-sorgu.awaitTermination()
-spark.stop()
+        if ilerlemeler and not hazir:
+            print("Spark canli veri okumaya hazir.", flush=True)
+            hazir = True
+
+        for ilerleme in ilerlemeler:
+
+            batch_id = ilerleme["batchId"]
+            kayit_sayisi = ilerleme["numInputRows"]
+
+            if kayit_sayisi == 0 or batch_id <= son_batch:
+                continue
+
+            son_batch = batch_id
+
+            gozlem = ilerleme.get(
+                "observedMetrics", {}
+            ).get("simulasyon", {})
+
+            print("Gozlem:", gozlem, flush=True)
+            performans_kaydet(ilerleme, gozlem)
+
+            giris_hizi = ilerleme["inputRowsPerSecond"]
+            isleme_hizi = ilerleme["processedRowsPerSecond"]
+
+            islem_suresi = ilerleme.get(
+                "durationMs", {}
+            ).get("triggerExecution", 0)
+
+            toplam_kayit += kayit_sayisi
+
+            print(
+                f"Batch: {batch_id} | "
+                f"Kayit: {kayit_sayisi} | "
+                f"Giris: {giris_hizi:.2f} kayit/sn | "
+                f"Isleme: {isleme_hizi:.2f} kayit/sn | "
+                f"Sure: {islem_suresi} ms | "
+                f"Toplam: {toplam_kayit}",
+                flush=True
+            )
+
+        sorgu.awaitTermination(1)
+
+    sorgu.awaitTermination()
+
+finally:
+    spark.stop()
