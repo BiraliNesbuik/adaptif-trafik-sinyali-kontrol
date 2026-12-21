@@ -48,7 +48,7 @@ def csv_kaydet(sonuc):
     print("Sonuclar CSV dosyasina kaydedildi.")
 
 
-def analiz_et(dosya_yolu, olcum_suresi=1200):
+def analiz_et(dosya_yolu, olcum_suresi=1200, kaydet=True):
 
     dosya = Path(dosya_yolu)
 
@@ -149,7 +149,10 @@ def analiz_et(dosya_yolu, olcum_suresi=1200):
         "throughput": round(throughput, 2)
     }
 
-    csv_kaydet(sonuc)
+    if kaydet:
+        csv_kaydet(sonuc)
+
+    return sonuc
 
 
 if __name__ == "__main__":
