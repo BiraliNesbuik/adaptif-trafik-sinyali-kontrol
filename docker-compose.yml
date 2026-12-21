@@ -65,8 +65,10 @@ services:
       BRIDGE_OUTPUT: kafka
       # entegrasyon testi için (docker compose run --rm sumo-bridge python -m pytest -q)
       KAFKA_TEST_BOOTSTRAP: kafka:9092
+      RESULTS_DIR: /results
     volumes:
       - ./sumo:/sumo:ro
+      - ./experiments/results:/results
     depends_on:
       kafka-init:
         condition: service_completed_successfully

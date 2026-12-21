@@ -19,6 +19,7 @@ karar geldiğinde trafik çoktan değişmiş olur. Bu yüzden simülasyonu gerç
 Bekleme, döngünün BAŞINA göre hesaplanır, her adıma ayrı ayrı değil. Böylece adımlardaki küçük gecikmeler
 birikip kaymaz (drift olmaz): 100. adım her zaman başlangıçtan 100/SIM_SPEED sn sonra biter.
 """
+import os
 import sys
 import time
 
@@ -31,10 +32,34 @@ from .topoloji import kollari_cikar
 
 
 def sumo_baslat(cfg, etiket="bridge"):
-    traci.start(
-        [cfg.sumo_binary, "-c", cfg.sumo_config, "--seed", str(cfg.seed), "--no-step-log", "--no-warnings"],
-        label=etiket,
-    )
+
+    komut = [
+        cfg.sumo_binary,
+        "-c", cfg.sumo_config,
+        "--seed", str(cfg.seed),
+        "--no-step-log",
+        "--no-warnings"
+    ]
+
+    sonuc_klasoru = os.getenv("RESULTS_DIR")
+
+    if sonuc_klasoru:
+        os.makedirs(sonuc_klasoru, exist_ok=True)
+
+        dosya_adi = (
+            f"{cfg.senaryo}_{cfg.control_mode}_"
+            f"{cfg.seed}_{cfg.run_id}.tripinfo.xml"
+        )
+
+        dosya_yolu = os.path.join(sonuc_klasoru, dosya_adi)
+
+        komut.extend([
+            "--tripinfo-output", dosya_yolu,
+            "--tripinfo-output.write-unfinished", "true"
+        ])
+
+    traci.start(komut, label=etiket)
+
     return traci.getConnection(etiket)
 
 
