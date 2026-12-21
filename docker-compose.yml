@@ -145,5 +145,22 @@ services:
         echo "ClickHouse tablolari hazir."
     restart: "no"
 
+  # Grafana - Trafik verilerinin gorsellestirilmesi
+  grafana:
+    image: grafana/grafana:latest
+    depends_on:
+      clickhouse-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_PLUGINS_PREINSTALL_SYNC: grafana-clickhouse-datasource
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
+
 volumes:
   clickhouse_data:
+  grafana_data:
