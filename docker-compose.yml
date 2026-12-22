@@ -72,8 +72,19 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+      spark-processor:
+        condition: service_healthy
+      decision-service:
+        condition: service_healthy
+      clickhouse-init:
+        condition: service_completed_successfully
 
   spark-processor:
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/spark-hazir"]
+      interval: 5s
+      timeout: 3s
+      retries: 90
     image: apache/spark:3.5.7-java17-python3
     env_file: .env
     volumes:
@@ -97,6 +108,14 @@ services:
       - /app/main.py
 
   decision-service:
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/karar-hazir"]
+      interval: 5s
+      timeout: 3s
+      retries: 90
+    environment:
+      DECISION_STRATEGY: ${DECISION_STRATEGY:-corridor}
+      MAX_LATE_WINDOWS: ${MAX_LATE_WINDOWS:-6}
     build: ./services/decision-service
     env_file: .env
     depends_on:

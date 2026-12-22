@@ -99,7 +99,7 @@ def analiz_et(dosya_yolu, olcum_suresi=1200, kaydet=True):
 
     toplam_sure = sum(seyahatler)
 
-        # Ölçüm süresi içerisinde tamamlanan yolculuklar
+    # Ölçüm süresi içerisinde tamamlanan yolculuklar
     zamaninda_tamamlayan = 0
 
     for arac in tamamlananlar:
@@ -149,6 +149,8 @@ def analiz_et(dosya_yolu, olcum_suresi=1200, kaydet=True):
         "throughput": round(throughput, 2)
     }
 
+    if kaydet and tamamlanmayanlar:
+        raise SystemExit("Eksik yolculuk var. CSV kaydı atlandı.")
     if kaydet:
         csv_kaydet(sonuc)
 

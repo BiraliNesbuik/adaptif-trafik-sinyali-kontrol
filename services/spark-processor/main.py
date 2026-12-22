@@ -1,3 +1,4 @@
+from pathlib import Path
 import csv
 import os
 from pyspark.sql import SparkSession
@@ -58,6 +59,8 @@ def performans_kaydet(ilerleme, gozlem):
 
         yazici.writerow(sonuc)
 
+hazir_dosya = Path("/tmp/spark-hazir")
+hazir_dosya.unlink(missing_ok=True)
 spark = SparkSession.builder \
     .appName("TrafficProcessor") \
     .getOrCreate()
@@ -221,6 +224,7 @@ try:
 
         if ilerlemeler and not hazir:
             print("Spark canli veri okumaya hazir.", flush=True)
+            hazir_dosya.touch()
             hazir = True
 
         for ilerleme in ilerlemeler:
@@ -264,4 +268,5 @@ try:
     sorgu.awaitTermination()
 
 finally:
+    hazir_dosya.unlink(missing_ok=True)
     spark.stop()
