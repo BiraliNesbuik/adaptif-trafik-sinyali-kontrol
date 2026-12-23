@@ -62,7 +62,35 @@ Yan yol senaryosunda 102 tohumuyla her yöntemde SUMO bir aracı otomatik taşı
 
 ClickHouse üzerinde 504b03bbd1f1 kimlikli 600 saniyelik surge koşusunda 52 pencere × 6 kol kaydı, toplam 312 metrik okundu. Önceki yerel sürümde McGowen ve Webster planları 423 ve 523. saniyede uygulanmıştı. Kaynaktan uygulamaya gecikmeler 2,9996 ve 2,9988 saniyeydi. Aynı kayıtların yeniden değerlendirilmesinde yerel kod 420 ve 520. saniyelerde aynı iki hedefi, koridor kodu 420. saniyede üç hedefi üretti. Kayıt tekrarı trafik akışını değiştirmediği için bu sonuçtan yeni gecikme veya trafik kazancı çıkarılamaz.
 
-Ayrı bir 30 saniyelik sabit testte (a4128bb5cdd2) 20 şeridin beklenen 600 kaydı benzersiz ve eksiksizdi. Altı Spark grubunun toplam etkin süresi 30,672 saniye, işleme hızı 19,56 kayıt/sn idi. Kısa test ilk başlatma yükünü de içerir. Koridorun canlı sistemdeki gecikmesi ve uzun süreli kayıt sürekliliği henüz ölçülmedi.
+Ayrı bir 30 saniyelik sabit testte (a4128bb5cdd2) 20 şeridin beklenen 600 kaydı benzersiz ve eksiksizdi. Altı Spark grubunun toplam etkin süresi 30,672 saniye, işleme hızı 19,56 kayıt/sn idi. Kısa test ilk başlatma yükünü de içerir. Daha uzun koridor koşusunun ölçümleri aşağıda ayrıca verilmiştir.
+
+## Canlı koridor deneyi
+
+Deney 8, surge senaryosu ve 101 numaralı tohumla tam veri hattında yürütüldü. Koşu kimliği `corridor-db4ac4d18125` idi. McGowen ana kolu 400, 410 ve 420. saniyelerde sırasıyla %26,29, %29,06 ve %30,11 doluydu. Webster %11,83 ve Gray %5,76 doluyken üç ışık 422. saniyede travis_yogun planına geçti. 1.060. saniye penceresinde ana yol dolulukları sırasıyla %4,73, %10,15 ve %10,44 oldu. Üçü 1.062. saniyede sabit plana döndü.
+
+Altı uygulamanın ortalama uçtan uca gecikmesi 1,9994 sn, en uzunu 2,0012 sn idi. 1.289 saniyede 25.780 ham kayıt beklendi ve Spark bunların tümünü 257 grupta işledi. Eksik ve tekrarlı kayıt bulunmadı. Etkin işlem süresi 572,675 sn, işleme hızı 45,02 kayıt/sn oldu. ClickHouse’ta 120 pencere ve her pencere için altı kol doğrulandı.
+
+1.232 aracın tamamı bitirdi. Ortalama bekleme 19,17 sn, ortalama seyahat 89,44 sn oldu. 1.200 saniyede 1.200 araç çıktı. Bu tek canlı deneme, çevrimdışı ortalamaların dışında tutuldu.
+
+[Özet](canli-08/ozet.csv) · [Kararlar](canli-08/kararlar.jsonl) · [Spark grupları](canli-08/spark_performans.csv) · [ClickHouse kol ölçümleri](canli-08/metrikler.jsonl)
+
+## 18 canlı deneyin karşılaştırması
+
+22–23 Aralık 2026 tarihlerinde, 101–103 tohumlarının her biri için üç farklı senaryoda sabit ve adaptif koridor kontrolü çalıştırıldı. Sekizinci deney bu 18 koşunun içindedir. Deney numarası ara dosyalarda koşu kimliğine bağlanır. Her tohumun ortalamaya katkısı eşittir.
+
+| Senaryo | Sabit bekleme (sn) | Koridor bekleme (sn) | Azalma |
+|---|---:|---:|---:|
+| Normal | 24,71 | 24,71 | %0 |
+| Ana yol yoğunluğu | 46,88 | 21,35 | %54,47 |
+| Yan yol yoğunluğu | 48,34 | 44,08 | %8,81 |
+
+![Canlı deneylerde bekleme](canli/bekleme.svg)
+
+18.010 yolculuk tamamlandı. Spark, 489.220 şerit kaydını etkin işlem süresine göre saniyede 49,54 kayıt hızında işledi. Denetimlerde eksik veya mükerrer kayıt yoktu. 13.752 kol özeti doğrulandı. Uygulanan 42 komutta ortalama gecikme 6,52 sn, en yüksek gecikme 21,00 sn oldu. Sabit planda yok sayılan komutlar gecikme hesabına alınmadı.
+
+Ana yol yoğunluğunda toplam kuyruk %31,54 azaldı. Yan yol yoğunluğunda toplam kuyruk %16,59 azalırken ana koldaki kuyruk 2,50 araçtan 4,12’ye yükseldi. Bu denge, öncelik verilen yönün dışında kalan kolların izlenmesini de gerektirir.
+
+[18 deneyin özeti](canli/deneyler.csv) · [Kontrol kayıtları](canli/kararlar.csv) · [Dokuz ölçütün karşılaştırması](canli/karsilastirma.csv) · [PDF](YazLab-Rapor.pdf)
 
 ## Tartışma ve sınırlar
 

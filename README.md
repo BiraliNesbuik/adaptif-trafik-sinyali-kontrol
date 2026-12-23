@@ -1,6 +1,18 @@
 # Adaptif trafik sinyal kontrolü
 
-Houston Midtown'da Travis Street üzerindeki üç sinyalize kavşağı izler. [Deney raporu](docs/RAPOR.md) ve [sonuç tablosu](docs/karsilastirma.csv) repodadır.
+Houston Midtown’da Travis Street üzerindeki McGowen, Webster ve Gray kavşaklarını izler. [Sekiz sayfalık rapor](docs/YazLab-Rapor.pdf) ve [yöntem](docs/RAPOR.md) ile birlikte [18 canlı deney](docs/canli/deneyler.csv), [sabit ve adaptif karşılaştırma](docs/canli/karsilastirma.csv) ve [kontrol kayıtları](docs/canli/kararlar.csv) bulunur. Ön çalışmadaki 27 koşu ayrı tutulur.
+
+Canlı deneylerde ana yol yoğunluğunda bekleme %54,47, yan yol yoğunluğunda %8,81 azaldı. Normal akışta değişmedi. 489.220 şerit ölçümünde eksik veya tekrar bulunmadı. 42 uygulamanın ortalama gecikmesi 6,52 saniyedir.
+
+![Canlı deneylerde ortalama bekleme](docs/canli/bekleme.svg)
+
+## Windows üzerinde hızlı gösterim
+
+Docker Desktop açıkken proje kökündeki DENEY_8.cmd dosyasını bir kez çalıştırın. Bu seçenek tek başına yeterlidir. Aynı anda başka bir simülasyon başlatmayın. Komut, mevcut .env dosyasını korur. Dosya yoksa örnek ayarları kopyalar. Örnek parolalar yalnız yerel gösterim içindir. Daha önce aynı isimli Docker projesini kullandıysanız mevcut veritabanı ve Grafana parolalarını koruyun.
+
+Bu deney ana yol yoğunluğu, adaptif koridor ve 101 tohumunu kullanır. İlk indirme ve ağın boşalma süresi dışında en az 20 dakika gerekir. Terminalde koşu kimliğini gördükten sonra [Grafana](http://localhost:3000) üzerinden ilgili koşuyu seçin. İlk pencere için 90 simülasyon saniyesi geçmelidir. Yeni koşu listede görünmüyorsa sayfayı yenileyin. Terminal son özeti beklerken sessiz kalabilir.
+
+Başarı denetimi için terminalde “Kontrol tamamlandı” ve “Deney ve analiz tamamlandı.” satırlarını arayın. İlgili denetim klasöründeki ozet.csv içinde eksik ve tekrar sıfır, kapsama_yuzde 100 olmalıdır. Uygulanan karar sayısını ve kararlar.jsonl kayıtlarını da inceleyin. Sadece pencerenin açılmış olması deneyin doğrulandığı anlamına gelmez.
 
 ## Başlatma
 
