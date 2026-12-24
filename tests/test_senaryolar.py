@@ -3,7 +3,7 @@ Senaryo ve ışık programı regresyon testleri.
 
 Her test, daha önce gerçekten yaşanmış bir hatayı yakalar:
   1. normal.sumocfg'de XML yorumuna "--" yazılmıştı → dosya bozuk XML oldu, SUMO açmadı.
-  2. Eray'ın ilk senaryoları tls_programs.add.xml'i yüklemiyordu → ışıklar bizim "sabit" planla değil
+  2. İlk senaryolar tls_programs.add.xml'i yüklemiyordu → ışıklar bizim "sabit" planla değil
      netconvert'in "0" programıyla koştu; sabit/adaptif karşılaştırması yanlış plana karşı yapılmış olurdu.
   3. Araç tipinde hız sınırı yoktu → OSM ağındaki 100 km/h sınırıyla şehir içinde 100'le gidiliyordu.
   4. Offset'ler 0'dı → McGowen'dan çıkan kafile Webster'a kırmızıda varıyordu, "normal" senaryoda bile

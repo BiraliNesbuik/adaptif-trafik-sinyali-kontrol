@@ -22,3 +22,9 @@ checkpoints/
 .vscode/
 .DS_Store
 Thumbs.db
+
+.spark-checkpoints/
+.spark-cache/
+
+experiments/results/*
+!experiments/results/.gitkeep

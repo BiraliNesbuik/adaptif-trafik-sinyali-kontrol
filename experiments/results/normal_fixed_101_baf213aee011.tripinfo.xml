@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-21T16:52:55.392989+00:00 by Eclipse SUMO sumo 1.29.0
+<sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+
+    <input>
+        <net-file value="/sumo/scenarios/normal/../../network/travis.net.xml.gz"/>
+        <route-files value="/sumo/scenarios/normal/normal.rou.xml"/>
+        <additional-files value="/sumo/scenarios/normal/../../network/tls_programs.add.xml"/>
+    </input>
+
+    <output>
+        <tripinfo-output value="/results/normal_fixed_101_baf213aee011.tripinfo.xml"/>
+        <tripinfo-output.write-unfinished value="true"/>
+    </output>
+
+    <time>
+        <begin value="0"/>
+        <end value="1200"/>
+    </time>
+
+    <processing>
+        <time-to-teleport value="300"/>
+    </processing>
+
+    <report>
+        <no-warnings value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+    <traci_server>
+        <remote-port value="35367"/>
+    </traci_server>
+
+    <random_number>
+        <seed value="101"/>
+    </random_number>
+
+</sumoConfiguration>
+-->
+
+<tripinfos xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tripinfo_file.xsd">
+    <tripinfo id="mcgowen_dogu_duz.0" depart="1.00" departLane="105339580#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.72" arrival="28.00" arrivalLane="105339580#9_0" arrivalPos="79.15" arrivalSpeed="13.88" duration="27.00" routeLength="385.46" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="1.22" rerouteNo="1" devices="tripinfo_mcgowen_dogu_duz.0 routing_mcgowen_dogu_duz.0" vType="car" speedFactor="1.09" vaporized=""/>
+    <tripinfo id="travis_duz.0" depart="3.00" departLane="101988268#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.03" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="27.00" routeLength="331.36" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="3.91" rerouteNo="1" devices="tripinfo_travis_duz.0 routing_travis_duz.0" vType="car" speedFactor="1.01" vaporized="end"/>
+    <tripinfo id="travis_duz.1" depart="4.00" departLane="101988268#0_1" departPos="5.10" departSpeed="15.00" departDelay="0.52" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="26.00" routeLength="330.63" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="2.96" rerouteNo="1" devices="tripinfo_travis_duz.1 routing_travis_duz.1" vType="car" speedFactor="1.19" vaporized="end"/>
+    <tripinfo id="travis_sag_webster.0" depart="4.00" departLane="101988268#0_0" departPos="5.10" departSpeed="12.09" departDelay="0.51" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="26.00" routeLength="323.60" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="3.43" rerouteNo="1" devices="tripinfo_travis_sag_webster.0 routing_travis_sag_webster.0" vType="car" speedFactor="1.08" vaporized="end"/>
+    <tripinfo id="travis_duz.2" depart="10.00" departLane="101988268#0_2" departPos="5.10" departSpeed="15.00" departDelay="0.56" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="20.00" routeLength="276.67" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.56" rerouteNo="1" devices="tripinfo_travis_duz.2 routing_travis_duz.2" vType="car" speedFactor="0.83" vaporized="end"/>
+    <tripinfo id="webster_duz.0" depart="10.00" departLane="559271742#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.60" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="20.00" routeLength="183.76" waitingTime="5.00" waitingCount="1" stopTime="0.00" timeLoss="6.75" rerouteNo="1" devices="tripinfo_webster_duz.0 routing_webster_duz.0" vType="car" speedFactor="1.05" vaporized="end"/>
+    <tripinfo id="travis_duz.3" depart="11.00" departLane="101988268#0_1" departPos="5.10" departSpeed="15.00" departDelay="0.44" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="19.00" routeLength="254.98" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="1.00" rerouteNo="1" devices="tripinfo_travis_duz.3 routing_travis_duz.3" vType="car" speedFactor="1.07" vaporized="end"/>
+    <tripinfo id="mcgowen_dogu_duz.1" depart="11.00" departLane="105339580#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.83" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="19.00" routeLength="256.27" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.92" rerouteNo="1" devices="tripinfo_mcgowen_dogu_duz.1 routing_mcgowen_dogu_duz.1" vType="car" speedFactor="1.00" vaporized="end"/>
+    <tripinfo id="webster_travis.0" depart="11.00" departLane="559271742#0_2" departPos="5.10" departSpeed="15.00" departDelay="0.12" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="19.00" routeLength="183.76" waitingTime="3.00" waitingCount="1" stopTime="0.00" timeLoss="5.75" rerouteNo="1" devices="tripinfo_webster_travis.0 routing_webster_travis.0" vType="car" speedFactor="1.01" vaporized="end"/>
+    <tripinfo id="travis_duz.4" depart="12.00" departLane="101988268#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.92" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="18.00" routeLength="246.19" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.59" rerouteNo="1" devices="tripinfo_travis_duz.4 routing_travis_duz.4" vType="car" speedFactor="0.95" vaporized="end"/>
+    <tripinfo id="travis_duz.5" depart="16.00" departLane="101988268#0_2" departPos="5.10" departSpeed="15.00" departDelay="0.23" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="14.00" routeLength="188.86" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.41" rerouteNo="1" devices="tripinfo_travis_duz.5 routing_travis_duz.5" vType="car" speedFactor="1.14" vaporized="end"/>
+    <tripinfo id="travis_duz.6" depart="17.00" departLane="101988268#0_1" departPos="5.10" departSpeed="15.00" departDelay="0.37" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="13.00" routeLength="171.34" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.58" rerouteNo="1" devices="tripinfo_travis_duz.6 routing_travis_duz.6" vType="car" speedFactor="1.05" vaporized="end"/>
+    <tripinfo id="mcgowen_dogu_duz.2" depart="21.00" departLane="105339580#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.22" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="9.00" routeLength="116.57" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.23" rerouteNo="1" devices="tripinfo_mcgowen_dogu_duz.2 routing_mcgowen_dogu_duz.2" vType="car" speedFactor="0.85" vaporized="end"/>
+    <tripinfo id="gray_duz.0" depart="23.00" departLane="15365215#3_0" departPos="5.10" departSpeed="15.00" departDelay="0.70" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="7.00" routeLength="87.06" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.20" rerouteNo="0" devices="tripinfo_gray_duz.0 routing_gray_duz.0" vType="car" speedFactor="0.99" vaporized="end"/>
+    <tripinfo id="travis_duz.7" depart="25.00" departLane="101988268#0_2" departPos="5.10" departSpeed="15.00" departDelay="0.70" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="5.00" routeLength="58.52" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.10" rerouteNo="1" devices="tripinfo_travis_duz.7 routing_travis_duz.7" vType="car" speedFactor="1.01" vaporized="end"/>
+    <tripinfo id="travis_duz.8" depart="27.00" departLane="101988268#0_1" departPos="5.10" departSpeed="15.00" departDelay="0.32" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="3.00" routeLength="28.47" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.10" rerouteNo="1" devices="tripinfo_travis_duz.8 routing_travis_duz.8" vType="car" speedFactor="1.15" vaporized="end"/>
+    <tripinfo id="travis_duz.9" depart="27.00" departLane="101988268#0_0" departPos="5.10" departSpeed="15.00" departDelay="0.16" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="3.00" routeLength="28.73" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.09" rerouteNo="1" devices="tripinfo_travis_duz.9 routing_travis_duz.9" vType="car" speedFactor="1.00" vaporized="end"/>
+    <tripinfo id="travis_sag_webster.1" depart="28.00" departLane="101988268#0_0" departPos="5.10" departSpeed="11.63" departDelay="1.03" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="2.00" routeLength="10.39" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.31" rerouteNo="1" devices="tripinfo_travis_sag_webster.1 routing_travis_sag_webster.1" vType="car" speedFactor="1.18" vaporized="end"/>
+    <tripinfo id="gray_duz.1" depart="27.00" departLane="15365215#3_1" departPos="5.10" departSpeed="15.00" departDelay="0.36" arrival="-1.00" arrivalLane="" arrivalPos="-1.00" arrivalSpeed="-1.00" duration="3.00" routeLength="28.57" waitingTime="0.00" waitingCount="0" stopTime="0.00" timeLoss="0.10" rerouteNo="0" devices="tripinfo_gray_duz.1 routing_gray_duz.1" vType="car" speedFactor="1.01" vaporized="end"/>
+</tripinfos>

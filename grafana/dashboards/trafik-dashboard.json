@@ -1,0 +1,1557 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "description": "Travis Street üzerindeki üç kavşağın 90 saniyelik kayan zaman pencerelerinde hesaplanan ortalama trafik doluluk oranları.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152658372') * 100, 2) AS McGowen,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152700529') * 100, 2) AS Webster,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152230533') * 100, 2) AS Gray,\r\n    24 AS `Yogunluk Esigi`\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'ana'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Ana Yol Trafik Doluluk Oranı (%)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152658372') * 100, 2) AS McGowen,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152700529') * 100, 2) AS Webster,\r\n    round(maxOrNullIf(ort_doluluk, tls = '152230533') * 100, 2) AS Gray,\r\n    24 AS `Yogunluk Esigi`\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'yan'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Yan Yol Trafik Doluluk Oranı (%)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152658372'), 2) AS McGowen,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152700529'), 2) AS Webster,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152230533'), 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'ana'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Ana Yol Ortalama Kuyruk Uzunluğu (Araç)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 9
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152658372'), 2) AS McGowen,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152700529'), 2) AS Webster,\r\n    round(maxOrNullIf(ort_kuyruk, tls = '152230533'), 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'yan'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Yan Yol Ortalama Kuyruk Uzunluğu (Araç)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 9
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152658372'), 2) AS McGowen,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152700529'), 2) AS Webster,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152230533'), 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'ana'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Ana Yol Ortalama Bekleme Süresi (sn)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152658372'), 2) AS McGowen,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152700529'), 2) AS Webster,\r\n    round(maxOrNullIf(ort_bekleme, tls = '152230533'), 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'yan'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Yan Yol Ortalama Bekleme Süresi (sn)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_hiz, tls = '152658372') * 3.6, 2) AS McGowen,\r\n    round(maxOrNullIf(ort_hiz, tls = '152700529') * 3.6, 2) AS Webster,\r\n    round(maxOrNullIf(ort_hiz, tls = '152230533') * 3.6, 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'ana'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Ana Yol Ortalama Araç Hızı (km/h)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 50,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 2,
+            "pointShape": "circle",
+            "pointSize": {
+              "fixed": 5
+            },
+            "pointStrokeWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "show": "lines"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 24
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 18
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    bitis AS saniye,\r\n    round(maxOrNullIf(ort_hiz, tls = '152658372') * 3.6, 2) AS McGowen,\r\n    round(maxOrNullIf(ort_hiz, tls = '152700529') * 3.6, 2) AS Webster,\r\n    round(maxOrNullIf(ort_hiz, tls = '152230533') * 3.6, 2) AS Gray\r\nFROM traffic_metrics FINAL\r\nWHERE kol = 'yan'\r\n    AND run_id = '${run_id}'\r\nGROUP BY bitis\r\nORDER BY bitis ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "Yan Yol Ortalama Araç Hızı (km/h)",
+      "type": "xychart"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Durum",
+              "scope": "series"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "iptal": {
+                        "color": "dark-red",
+                        "index": 2,
+                        "text": "İptal Edildi"
+                      },
+                      "uygulandi": {
+                        "color": "dark-green",
+                        "index": 0,
+                        "text": "Uygulandı"
+                      },
+                      "yok_sayildi": {
+                        "color": "dark-yellow",
+                        "index": 1,
+                        "text": "Yok Sayıldı"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 18
+      },
+      "id": 9,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "showRowNumbers": false,
+        "zebraStriping": false
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    sim_t AS `Zaman (sn)`,\r\n\r\n    multiIf(\r\n        tls = '152658372', 'McGowen',\r\n        tls = '152700529', 'Webster',\r\n        tls = '152230533', 'Gray',\r\n        tls\r\n    ) AS `Kavşak`,\r\n\r\n    onceki_program AS `Önceki Program`,\r\n    program AS `Yeni Program`,\r\n    durum AS `Durum`,\r\n\r\n    round(gecikme_sn, 2) AS `Gecikme (sn)`\r\n\r\nFROM traffic_applied FINAL\r\n\r\nWHERE run_id = '${run_id}'\r\n\r\nORDER BY sim_t DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Trafik Işığı Karar Geçmişi",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "sabit": {
+                  "color": "dark-green",
+                  "index": 0,
+                  "text": "Sabit"
+                },
+                "travis_yogun": {
+                  "color": "semi-dark-orange",
+                  "index": 1,
+                  "text": "Ana Yol Yoğun"
+                },
+                "yan_yogun": {
+                  "color": "semi-dark-blue",
+                  "index": 2,
+                  "text": "Yan Yol Yoğun"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 27
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    if(\r\n        countIf(tls = '152658372') = 0,\r\n        'sabit',\r\n        argMaxIf(program, sim_t, tls = '152658372')\r\n    ) AS McGowen,\r\n\r\n    if(\r\n        countIf(tls = '152700529') = 0,\r\n        'sabit',\r\n        argMaxIf(program, sim_t, tls = '152700529')\r\n    ) AS Webster,\r\n\r\n    if(\r\n        countIf(tls = '152230533') = 0,\r\n        'sabit',\r\n        argMaxIf(program, sim_t, tls = '152230533')\r\n    ) AS Gray\r\n\r\nFROM traffic_applied FINAL\r\n\r\nWHERE run_id = '${run_id}'\r\n    AND durum = 'uygulandi'",
+          "refId": "A"
+        }
+      ],
+      "title": "Aktif Trafik Işığı Programları",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 27
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    round(avg(karar_gecikme_sn), 2)\r\n        AS `Ortalama Karar Gecikmesi`,\r\n\r\n    round(avg(gecikme_sn), 2)\r\n        AS `Ortalama Toplam Gecikme`,\r\n\r\n    round(max(gecikme_sn), 2)\r\n        AS `Maksimum Toplam Gecikme`\r\n\r\nFROM traffic_applied FINAL\r\n\r\nWHERE run_id = '${run_id}'\r\n    AND durum = 'uygulandi'\r\n\r\nHAVING count() > 0",
+          "refId": "A"
+        }
+      ],
+      "title": "Sistem Gecikmeleri (sn)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "description": "Her kavşakta hangi sinyal planının hangi simülasyon saniyeleri arasında çalıştığı. Rengin değiştiği yer, kararın SUMO'da uygulandığı andır. Sabit modda kararlar uygulanmadığı için şerit tek renk kalır.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisGridShow": false,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 22,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "decimals": 0,
+          "min": 0.5,
+          "max": 3.5,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "index": 0,
+                  "text": "Gray"
+                },
+                "2": {
+                  "index": 1,
+                  "text": "Webster"
+                },
+                "3": {
+                  "index": 2,
+                  "text": "McGowen"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 0.99,
+                "result": {
+                  "index": 3,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1.01,
+                "to": 1.99,
+                "result": {
+                  "index": 4,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 2.01,
+                "to": 2.99,
+                "result": {
+                  "index": 5,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 3.01,
+                "to": 4,
+                "result": {
+                  "index": 6,
+                  "text": " "
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "saniye"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": []
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "saniye"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Sabit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Ana Yol Yoğun"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Yan Yol Yoğun"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 27
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "saniye"
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "WITH\n    -- Şeridin sağ ucu: koşuda gelen son pencerenin bitişi (canlı koşuda uzayarak ilerler)\n    ifNull((SELECT max(bitis) FROM traffic_metrics WHERE run_id = '${run_id}'), 0) AS son,\n    -- Plan başlangıçları: koşu \"sabit\" ile başlar, sonra SUMO'da uygulanan kararlar\n    olaylar AS (\n        SELECT arrayJoin(['152658372', '152700529', '152230533']) AS tls, toFloat64(0) AS t, 'sabit' AS plan\n        UNION ALL\n        SELECT tls, sim_t AS t, program AS plan\n        FROM traffic_applied FINAL\n        WHERE run_id = '${run_id}' AND durum = 'uygulandi'\n    ),\n    -- Her plan, aynı kavşaktaki bir sonraki plana kadar sürer\n    araliklar AS (\n        SELECT\n            tls,\n            plan,\n            t AS bas,\n            leadInFrame(t, 1, greatest(toFloat64(son), t)) OVER (\n                PARTITION BY tls ORDER BY t\n                ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n            ) AS bit\n        FROM olaylar\n    ),\n    -- 10 saniyede bir nokta + tam karar anları (renk doğru saniyede değişsin)\n    noktalar AS (\n        SELECT toFloat64(arrayJoin(range(0, toUInt32(son) + 1, 10))) AS saniye\n        UNION DISTINCT\n        SELECT t AS saniye FROM olaylar\n    )\n-- Kavşak x plan başına bir çizgi: plan çalışıyorsa kavşağın satır numarası, değilse boş (NULL)\nSELECT\n    saniye,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `McGowen Sabit`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `Webster Sabit`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `Gray Sabit`,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `McGowen Ana Yol Yoğun`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `Webster Ana Yol Yoğun`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `Gray Ana Yol Yoğun`,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `McGowen Yan Yol Yoğun`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `Webster Yan Yol Yoğun`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `Gray Yan Yol Yoğun`\nFROM noktalar\nCROSS JOIN araliklar\nGROUP BY saniye\nORDER BY saniye",
+          "refId": "A"
+        }
+      ],
+      "title": "Sinyal Planı Zaman Çizelgesi",
+      "type": "trend"
+    }
+  ],
+  "preload": false,
+  "refresh": "10s",
+  "schemaVersion": 42,
+  "templating": {
+    "list": [
+      {
+        "allowCustomValue": false,
+        "current": {},
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Simülasyon Seçimi",
+        "multi": false,
+        "name": "run_id",
+        "options": [],
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT\n    run_id,\n    concat(\n        senaryo, ' - ',\n        mod, ' - Seed: ',\n        toString(seed), ' - ',\n        run_id\n    ) AS aciklama\nFROM traffic_metrics FINAL\nGROUP BY run_id, senaryo, mod, seed\nORDER BY max(son_olcum_wall_t) DESC",
+          "refId": "var"
+        },
+        "refresh": 1,
+        "regex": "",
+        "regexApplyTo": "value",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Adaptif Trafik Sinyal Kontrol Sistemi",
+  "version": 16,
+  "uid": "adwlp2k"
+}

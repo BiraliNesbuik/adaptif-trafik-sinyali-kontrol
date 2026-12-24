@@ -3,7 +3,7 @@
 #   cp .env.example .env          (Windows: copy .env.example .env)
 #   docker compose up --build
 #
-# Şu an: Kafka + topic kurulumu + sumo-bridge. Spark, karar servisi, ClickHouse, Grafana sonraki parçalarda.
+# Servisler: Kafka, kafka-init, SUMO Bridge, Spark, karar servisi ve ClickHouse.
 
 name: adaptif-trafik
 
@@ -65,8 +65,137 @@ services:
       BRIDGE_OUTPUT: kafka
       # entegrasyon testi için (docker compose run --rm sumo-bridge python -m pytest -q)
       KAFKA_TEST_BOOTSTRAP: kafka:9092
+      RESULTS_DIR: /results
     volumes:
       - ./sumo:/sumo:ro
+      - ./experiments/results:/results
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+      spark-processor:
+        condition: service_healthy
+      decision-service:
+        condition: service_healthy
+      clickhouse-init:
+        condition: service_completed_successfully
+
+  spark-processor:
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/spark-hazir"]
+      interval: 5s
+      timeout: 3s
+      retries: 90
+    image: apache/spark:3.5.7-java17-python3
+    env_file: .env
+    volumes:
+      - ./services/spark-processor:/app:ro
+      - ./.spark-cache:/tmp/.ivy2
+      - ./experiments/results:/results
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --repositories
+      - https://repo.maven.apache.org/maven2
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7
+      - /app/main.py
+
+  decision-service:
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/karar-hazir"]
+      interval: 5s
+      timeout: 3s
+      retries: 90
+    environment:
+      DECISION_STRATEGY: ${DECISION_STRATEGY:-corridor}
+      MAX_LATE_WINDOWS: ${MAX_LATE_WINDOWS:-6}
+    build: ./services/decision-service
+    env_file: .env
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.24.21
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - clickhouse-client --user "$$CLICKHOUSE_USER" --password "$$CLICKHOUSE_PASSWORD" --query 'SELECT 1'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ClickHouse tablolarini otomatik olusturur
+  clickhouse-init:
+    image: clickhouse/clickhouse-server:25.8.24.21
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP}
+      TOPIC_METRICS: ${TOPIC_METRICS}
+      TOPIC_APPLIED: ${TOPIC_APPLIED}
+    volumes:
+      - ./clickhouse/schema.sql:/schema.sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    # schema.sql'deki @AD@ yer tutucuları .env değerleriyle doldurulur; biri boşsa servis hata verip durur
+    command:
+      - |
+        sed -e "s|@KAFKA_BOOTSTRAP@|$${KAFKA_BOOTSTRAP:?}|g" \
+            -e "s|@TOPIC_METRICS@|$${TOPIC_METRICS:?}|g" \
+            -e "s|@TOPIC_APPLIED@|$${TOPIC_APPLIED:?}|g" \
+            /schema.sql > /tmp/schema.sql
+        clickhouse-client \
+          --host clickhouse \
+          --user "$$CLICKHOUSE_USER" \
+          --password "$$CLICKHOUSE_PASSWORD" \
+          --database "$$CLICKHOUSE_DB" \
+          --multiquery < /tmp/schema.sql
+        echo "ClickHouse tablolari hazir."
+    restart: "no"
+
+  # Grafana - Trafik verilerinin gorsellestirilmesi
+  grafana:
+    # Sürüm sabit: dashboard bu sürümle hazırlandı, "latest" her bilgisayarda farklı sürüm demek
+    image: grafana/grafana:13.4.0
+    depends_on:
+      clickhouse-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_PLUGINS_PREINSTALL_SYNC: grafana-clickhouse-datasource@4.26.0
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/trafik-dashboards:ro
+    restart: unless-stopped
+
+volumes:
+  clickhouse_data:
+  grafana_data:
