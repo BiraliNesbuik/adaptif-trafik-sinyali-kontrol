@@ -153,17 +153,25 @@ services:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP}
+      TOPIC_METRICS: ${TOPIC_METRICS}
+      TOPIC_APPLIED: ${TOPIC_APPLIED}
     volumes:
       - ./clickhouse/schema.sql:/schema.sql:ro
     entrypoint: ["/bin/sh", "-ec"]
+    # schema.sql'deki @AD@ yer tutucuları .env değerleriyle doldurulur; biri boşsa servis hata verip durur
     command:
       - |
+        sed -e "s|@KAFKA_BOOTSTRAP@|$${KAFKA_BOOTSTRAP:?}|g" \
+            -e "s|@TOPIC_METRICS@|$${TOPIC_METRICS:?}|g" \
+            -e "s|@TOPIC_APPLIED@|$${TOPIC_APPLIED:?}|g" \
+            /schema.sql > /tmp/schema.sql
         clickhouse-client \
           --host clickhouse \
           --user "$$CLICKHOUSE_USER" \
           --password "$$CLICKHOUSE_PASSWORD" \
           --database "$$CLICKHOUSE_DB" \
-          --multiquery < /schema.sql
+          --multiquery < /tmp/schema.sql
         echo "ClickHouse tablolari hazir."
     restart: "no"
 

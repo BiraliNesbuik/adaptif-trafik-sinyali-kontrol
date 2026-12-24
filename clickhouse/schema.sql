@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS traffic_applied
 ENGINE = ReplacingMergeTree()
 ORDER BY (run_id, tls, karar_id, durum, sim_t);
 
+-- Kafka'yi dinleyen tablolar (kafka_*) ve aktaricilar (mv_*) her acilista yeniden kurulur:
+-- .env'deki adres ya da topic adi degisirse eski ayarla kalmasinlar. Bunlar veri saklamaz.
+-- Kayitlar yukaridaki iki tabloda durur, onlara dokunulmaz. Kafka'da nerede kalindigini
+-- consumer group bilir, okuma oradan devam eder.
+DROP VIEW IF EXISTS mv_metrics SYNC;
+DROP VIEW IF EXISTS mv_applied SYNC;
+DROP TABLE IF EXISTS kafka_metrics SYNC;
+DROP TABLE IF EXISTS kafka_applied SYNC;
+
+-- @AD@ yer tutucularini clickhouse-init servisi .env degerleriyle doldurur (docker-compose.yml)
 -- Spark analiz sonuclarini Kafka'dan okur
 CREATE TABLE IF NOT EXISTS kafka_metrics
 (
@@ -58,8 +68,8 @@ CREATE TABLE IF NOT EXISTS kafka_metrics
 )
 ENGINE = Kafka()
 SETTINGS
-    kafka_broker_list = 'kafka:9092',
-    kafka_topic_list = 'traffic.metrics',
+    kafka_broker_list = '@KAFKA_BOOTSTRAP@',
+    kafka_topic_list = '@TOPIC_METRICS@',
     kafka_group_name = 'clickhouse_metrics_group',
     kafka_format = 'JSONAsString';
 
@@ -70,8 +80,8 @@ CREATE TABLE IF NOT EXISTS kafka_applied
 )
 ENGINE = Kafka()
 SETTINGS
-    kafka_broker_list = 'kafka:9092',
-    kafka_topic_list = 'traffic.applied',
+    kafka_broker_list = '@KAFKA_BOOTSTRAP@',
+    kafka_topic_list = '@TOPIC_APPLIED@',
     kafka_group_name = 'clickhouse_applied_group',
     kafka_format = 'JSONAsString';
 
