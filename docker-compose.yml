@@ -169,7 +169,8 @@ services:
 
   # Grafana - Trafik verilerinin gorsellestirilmesi
   grafana:
-    image: grafana/grafana:latest
+    # Sürüm sabit: dashboard bu sürümle hazırlandı, "latest" her bilgisayarda farklı sürüm demek
+    image: grafana/grafana:13.4.0
     depends_on:
       clickhouse-init:
         condition: service_completed_successfully
@@ -178,7 +179,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
-      GF_PLUGINS_PREINSTALL_SYNC: grafana-clickhouse-datasource
+      GF_PLUGINS_PREINSTALL_SYNC: grafana-clickhouse-datasource@4.26.0
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}

@@ -882,7 +882,7 @@
                 "value": [
                   {
                     "options": {
-                      "iptal_edildi": {
+                      "iptal": {
                         "color": "dark-red",
                         "index": 2,
                         "text": "İptal Edildi"
@@ -1125,6 +1125,378 @@
       ],
       "title": "Sistem Gecikmeleri (sn)",
       "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "description": "Her kavşakta hangi sinyal planının hangi simülasyon saniyeleri arasında çalıştığı. Rengin değiştiği yer, kararın SUMO'da uygulandığı andır. Sabit modda kararlar uygulanmadığı için şerit tek renk kalır.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisGridShow": false,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 22,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          },
+          "decimals": 0,
+          "min": 0.5,
+          "max": 3.5,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "index": 0,
+                  "text": "Gray"
+                },
+                "2": {
+                  "index": 1,
+                  "text": "Webster"
+                },
+                "3": {
+                  "index": 2,
+                  "text": "McGowen"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 0.99,
+                "result": {
+                  "index": 3,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1.01,
+                "to": 1.99,
+                "result": {
+                  "index": 4,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 2.01,
+                "to": 2.99,
+                "result": {
+                  "index": 5,
+                  "text": " "
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 3.01,
+                "to": 4,
+                "result": {
+                  "index": 6,
+                  "text": " "
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "saniye"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": []
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "saniye"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Sabit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Sabit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Ana Yol Yoğun"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Ana Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-orange"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "McGowen Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Yan Yol Yoğun"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Webster Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gray Yan Yol Yoğun"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-blue"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 27
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "saniye"
+      },
+      "pluginVersion": "13.4.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "meta": {
+            "builderOptions": {
+              "columns": [],
+              "database": "",
+              "limit": 1000,
+              "meta": {},
+              "mode": "list",
+              "queryType": "table",
+              "table": ""
+            }
+          },
+          "pluginVersion": "4.26.0",
+          "queryType": "table",
+          "rawSql": "WITH\n    -- Şeridin sağ ucu: koşuda gelen son pencerenin bitişi (canlı koşuda uzayarak ilerler)\n    ifNull((SELECT max(bitis) FROM traffic_metrics WHERE run_id = '${run_id}'), 0) AS son,\n    -- Plan başlangıçları: koşu \"sabit\" ile başlar, sonra SUMO'da uygulanan kararlar\n    olaylar AS (\n        SELECT arrayJoin(['152658372', '152700529', '152230533']) AS tls, toFloat64(0) AS t, 'sabit' AS plan\n        UNION ALL\n        SELECT tls, sim_t AS t, program AS plan\n        FROM traffic_applied FINAL\n        WHERE run_id = '${run_id}' AND durum = 'uygulandi'\n    ),\n    -- Her plan, aynı kavşaktaki bir sonraki plana kadar sürer\n    araliklar AS (\n        SELECT\n            tls,\n            plan,\n            t AS bas,\n            leadInFrame(t, 1, greatest(toFloat64(son), t)) OVER (\n                PARTITION BY tls ORDER BY t\n                ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n            ) AS bit\n        FROM olaylar\n    ),\n    -- 10 saniyede bir nokta + tam karar anları (renk doğru saniyede değişsin)\n    noktalar AS (\n        SELECT toFloat64(arrayJoin(range(0, toUInt32(son) + 1, 10))) AS saniye\n        UNION DISTINCT\n        SELECT t AS saniye FROM olaylar\n    )\n-- Kavşak x plan başına bir çizgi: plan çalışıyorsa kavşağın satır numarası, değilse boş (NULL)\nSELECT\n    saniye,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `McGowen Sabit`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `Webster Sabit`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'sabit' AND saniye BETWEEN bas AND bit) AS `Gray Sabit`,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `McGowen Ana Yol Yoğun`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `Webster Ana Yol Yoğun`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'travis_yogun' AND saniye BETWEEN bas AND bit) AS `Gray Ana Yol Yoğun`,\n    maxOrNullIf(3, tls = '152658372' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `McGowen Yan Yol Yoğun`,\n    maxOrNullIf(2, tls = '152700529' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `Webster Yan Yol Yoğun`,\n    maxOrNullIf(1, tls = '152230533' AND plan = 'yan_yogun' AND saniye BETWEEN bas AND bit) AS `Gray Yan Yol Yoğun`\nFROM noktalar\nCROSS JOIN araliklar\nGROUP BY saniye\nORDER BY saniye",
+          "refId": "A"
+        }
+      ],
+      "title": "Sinyal Planı Zaman Çizelgesi",
+      "type": "trend"
     }
   ],
   "preload": false,
