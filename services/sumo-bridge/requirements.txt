@@ -3,6 +3,7 @@
 eclipse-sumo==1.29.0
 traci==1.29.0
 sumolib==1.29.0
+sumo-data==1.29.0
 # Kafka istemcisi (librdkafka tabanlı)
 confluent-kafka==2.16.2
 # testler konteyner içinde de koşabilsin
