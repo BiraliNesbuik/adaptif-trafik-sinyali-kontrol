@@ -89,7 +89,6 @@ services:
     env_file: .env
     volumes:
       - ./services/spark-processor:/app:ro
-      - ./.spark-checkpoints:/checkpoints
       - ./.spark-cache:/tmp/.ivy2
       - ./experiments/results:/results
     depends_on:

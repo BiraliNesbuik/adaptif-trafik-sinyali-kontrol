@@ -203,11 +203,13 @@ kafka_mesajlari = sonuclar.select(
 )
 
 # Analiz sonuclarini Kafka'ya gonder
+# Checkpoint bilincli olarak konteynerin icinde: "docker compose down" Kafka'yi silince o da silinir.
+# Bilgisayarda kalirsa Spark, silinmis mesajlardan devam etmeye calisip coker.
 sorgu = kafka_mesajlari.writeStream \
     .format("kafka") \
     .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP"]) \
     .option("topic", os.environ["TOPIC_METRICS"]) \
-    .option("checkpointLocation", "/checkpoints/metrics-live-v1") \
+    .option("checkpointLocation", "/tmp/checkpoints/metrics-live-v1") \
     .outputMode("update") \
     .trigger(processingTime="5 seconds") \
     .start()
