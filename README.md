@@ -4,7 +4,7 @@ Houston Midtown'da, Travis Street üzerindeki üç bağlantılı kavşağı (McG
 
 **Sonuç:** Ana yol yoğunluğunda araç başına ortalama bekleme 46,88 saniyeden 21,35 saniyeye indi (%54,5 azalma). Normal trafikte sistem hiç müdahale etmedi.
 
-Ayrıntılı anlatım: [Rapor (PDF)](docs/YazLab-Rapor.pdf) · [Rapor (Markdown)](docs/RAPOR.md)
+Ayrıntılı anlatım: [Rapor (PDF)](docs/YazLab-Rapor.pdf)
 
 ## İçindekiler
 
