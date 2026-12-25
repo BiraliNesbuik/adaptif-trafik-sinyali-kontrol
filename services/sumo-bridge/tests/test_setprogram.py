@@ -8,7 +8,7 @@ Bu, bizim kodumuzu değil SUMO'yu test eder; o yüzden bridge paketini import et
   - Eski ve yeni program c anında AYNI fazdaysa: faz korunur, sadece bitişi yeni takvime göre değişir. Güvenli.
   - FARKLI fazdaysa: SUMO doğrudan o faza atlar, SARI YANMADAN. Örn. McGowen'da yan yol yeşilken
     (c=62) travis_yogun'a geçilirse yan yol bir anda kırmızı olur. Güvensiz.
-Sonuç: kontrol tarafı kararı ancak "güvenli anda" (iki program aynı fazdayken) uygulamalı (3. parça).
+Sonuç: kontrol tarafı kararı ancak "güvenli anda" (iki program aynı fazdayken) uygulamalı (bridge/kontrol.py).
 SUMO sürümü değişip bu davranış değişirse bu testler kırılır ve tasarımı gözden geçirmemiz gerekir.
 """
 from conftest import TLS_IDS
