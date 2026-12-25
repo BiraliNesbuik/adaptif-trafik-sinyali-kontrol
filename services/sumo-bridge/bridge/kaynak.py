@@ -2,7 +2,8 @@
 Karar kaynağı: kararların bridge'e nereden geldiği.
 
 Neden arayüz (yayinci.py ile aynı fikir): döngü kararın nereden geldiğini bilmesin.
-4. parçada Kafka'daki traffic.control topic'ini dinleyen bir kaynak eklenecek; döngü değişmeyecek.
+Canlı sistemde kararlar Kafka'daki traffic.control topic'inden gelir (kafka_io.py, KafkaKaynak).
+Buradaki kaynaklar Kafka'sız denemeler ve testler içindir.
 
 Arayüz: al(sim_t) → o ana kadar gelmiş, henüz verilmemiş kararların listesi. ASLA BEKLEMEZ (non-blocking):
 simülasyon her adımda sorar, karar yoksa boş liste alır ve devam eder.

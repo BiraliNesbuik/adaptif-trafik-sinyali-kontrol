@@ -3,7 +3,7 @@
 #   cp .env.example .env          (Windows: copy .env.example .env)
 #   docker compose up --build
 #
-# Servisler: Kafka, kafka-init, SUMO Bridge, Spark, karar servisi ve ClickHouse.
+# Servisler: Kafka, kafka-init, SUMO Bridge, Spark, karar servisi, ClickHouse, clickhouse-init ve Grafana.
 
 name: adaptif-trafik
 

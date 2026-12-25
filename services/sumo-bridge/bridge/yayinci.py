@@ -1,15 +1,16 @@
 """
 Yayıncı: ölçüm kayıtlarının gideceği yer.
 
-Neden arayüz: döngü, kaydın nereye gittiğini bilmesin. Şimdi ekrana basıyoruz, 4. parçada Kafka'ya.
-Döngünün kodu hiç değişmeden sadece yayıncı değişecek. Testlerde de kayıtları listeye toplarız.
+Neden arayüz: döngü, kaydın nereye gittiğini bilmesin. Canlı sistemde kayıtlar Kafka'ya
+gider (kafka_io.py, KafkaYayinci). Kafka'sız denemede ekrana basılır, testlerde listeye toplanır.
+Üçünde de döngünün kodu aynıdır.
 """
 import json
 import sys
 
 
 class StdoutYayinci:
-    """Her kaydı bir satır JSON olarak basar (JSON Lines). Kafka gelmeden akışı gözle görmek için."""
+    """Her kaydı bir satır JSON olarak basar (JSON Lines). Kafka'yı açmadan akışı gözle görmek için."""
 
     def __init__(self, akis=None):
         self.akis = akis or sys.stdout
