@@ -36,6 +36,10 @@ Bu yüzden sistem iki şey yapar:
 
 Makine öğrenmesi kullanılmaz. Kararlar ölçülebilir eşiklere dayanır, bu yüzden her kararın nedeni kayıtlardan görülebilir.
 
+![SUMO'da ana yol yoğunluğu](docs/gorseller/sumo-webster-gray.png)
+
+*SUMO'da ana yol yoğunluğu, yaklaşık 600. saniye. Altta Webster, üstte Gray kavşağı. Bu görüntü sabit planla alındı.*
+
 ## 2. Mimari
 
 ```mermaid
@@ -196,6 +200,10 @@ Ayar değişikliğini deney sürerken yapmayın. Değişiklikten sonra servisler
 
 Sol üstteki **Simülasyon Seçimi** listesinden koşuyu seçin. Yatay eksen simülasyon saniyesidir, bu yüzden Grafana'nın saat aralığı seçimi grafikleri etkilemez.
 
+![Grafana dashboard'u](docs/gorseller/grafana-dashboard.png)
+
+*Ana yol yoğunluğu, adaptif mod, tohum 101 (8. deney).*
+
 | Panel | Gösterdiği |
 |---|---|
 | Doluluk (ana, yan) | Kararı tetikleyen değer ve %24 eşik çizgisi |
@@ -309,6 +317,7 @@ Grafana boşsa verinin yolunu sondan başa izleyin. Kaydın görüldüğü son d
 │   └── results/              Ham çıktılar ve kısa deneme koşuları
 ├── tests/                    Senaryo ve ayar testleri
 └── docs/                     Rapor ve sonuçlar
+    ├── gorseller/            Ekran görüntüleri
     └── canli/                Raporda kullanılan 18 deneyin sonuçları
 ```
 
